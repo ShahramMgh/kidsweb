@@ -33,6 +33,8 @@ export const hum = {
   sync() { if (!this.awake || (!out && !build())) return; a.resume(); out.gain.cancelScheduledValues(0); out.gain.setTargetAtTime(audio.on && !document.hidden ? .8 : 0, a.currentTime, audio.on ? 1.6 : .25); clearInterval(timer); if (audio.on && !document.hidden) timer = setInterval(beat, 300); },
   wake() { if (!this.awake) { this.awake = true; this.sync(); } },
   at(id) { if (place === id || !PLACE[id]) return; place = id; if (out) dress(2.2); },
+  /* خش‌خش کاغذ هنگام ورق خوردن */
+  page() { if (!this.playing || !out) return; const n = a.sampleRate * .7 | 0, b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const u = i / n; d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * u) ** 2 * (.5 + .5 * Math.random() ** 3); } const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; f.type = 'bandpass'; f.Q.value = .7; f.frequency.setValueAtTime(1400, a.currentTime); f.frequency.exponentialRampToValueAtTime(4200, a.currentTime + .6); g.gain.value = .16; s.connect(f).connect(g).connect(out); s.start(a.currentTime + .12); },
   bell(i = 3) { if (this.playing && out) { const r = PLACE[place][0]; note(r * 2 * SCALE[i % SCALE.length], a.currentTime + .01, 3, .06, 'sine', .01); note(r * 4 * SCALE[(i + 2) % SCALE.length], a.currentTime + .13, 3, .03, 'sine', .01); } },
 };
 document.addEventListener('visibilitychange', () => hum.sync());

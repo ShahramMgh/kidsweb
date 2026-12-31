@@ -114,7 +114,8 @@ export function makeWorld(host) {
   const w = { gl, scene, cam, sky: sky.material.uniforms, comp, bloom, key, depth: depthy, ox: 0, oy: 0 }; let mood = -1, sun = 3;
   w.mood = k => { if (k === mood) return; mood = k; const L = LIGHT[k]; scene.environment = envOf(k); hemi.color.set(L[0]).lerp(new THREE.Color('#ffffff'), .45); hemi.groundColor.set(L[2]); key.color.set(L[3]); rimL.color.set(L[5]); sun = L[4]; };
   w.mood(0);
-  w.size = (a = innerWidth, b = innerHeight, r = dpr) => { W = a; H = b; gl.setPixelRatio(r); gl.setSize(W, H, false); comp.setPixelRatio(r); comp.setSize(W, H); cam.aspect = W / H; w.sky.uAsp.value = W / H; w.view(); };
+  w.room = () => [innerWidth, innerHeight]; // اندازهٔ جایی که بوم در آن نشسته: تمام صفحه یا پنجرهٔ کتاب
+  w.size = (a = w.room()[0], b = w.room()[1], r = dpr) => { W = a; H = b; gl.setPixelRatio(r); gl.setSize(W, H, false); comp.setPixelRatio(r); comp.setSize(W, H); cam.aspect = W / H; w.sky.uAsp.value = W / H; w.view(); };
   // جابه‌جایی قاب بر حسب پیکسل: ماکت با متن کنار صفحه تداخل نمی‌کند و همراه صفحه اسکرول می‌شود
   w.view = (ox = w.ox, oy = w.oy) => { w.ox = ox; w.oy = oy; cam.setViewOffset(W, H, ox, oy, W, H); };
   w.light = (def = {}, dim = 0) => {
