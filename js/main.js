@@ -91,11 +91,13 @@ const hush = () => self.speechSynthesis?.cancel();
 
 /* ---------- کارت پدیده ---------- */
 let cur = null; const quiet = h => { history.replaceState(null, '', '#' + h); };
-function openCard(i) { cur = i; $('card').className = i.band.id; $('cardArt').innerHTML = picture(i.id, i.name).replace('lazy', 'eager'); $('cardName').textContent = i.name; $('cardText').textContent = i.text; $('cardKin').innerHTML = kinList(i.id); $('card').querySelector('.card-copy').scrollTop = 0; if (!$('card').open) $('card').showModal(); }
+let film = null, filmP = null; // پخش‌کنندهٔ انیمیشن فقط وقتی اولین کارت باز شود بار می‌شود
+const roll = i => { if (!world) return; (filmP ||= import('./film/index.js').then(m => { film = m.makeFilm($('cardArt')); })).then(() => { if ($('card').open && cur === i) film?.open(i.id, i.band.id); }).catch(e => { filmP = null; console.warn(e); }); };
+function openCard(i) { cur = i; film?.close(); $('card').className = i.band.id; $('cardArt').innerHTML = picture(i.id, i.name).replace('lazy', 'eager'); $('cardName').textContent = i.name; $('cardText').textContent = i.text; $('cardKin').innerHTML = kinList(i.id); $('card').querySelector('.card-copy').scrollTop = 0; if (!$('card').open) $('card').showModal(); roll(i); }
 const turn = d => { hush(); const n = ITEMS[(ITEMS.indexOf(cur) + d + ITEMS.length) % ITEMS.length]; quiet(n.id); openCard(n); };
 $('cardNext').onclick = () => turn(1); $('cardPrev').onclick = () => turn(-1); $('cardSay').onclick = () => say(cur.name + '. ' + cur.text); $('cardClose').onclick = () => $('card').close();
 $('card').addEventListener('click', e => { if (e.target === $('card')) $('card').close(); });
-$('card').addEventListener('close', () => { hush(); if (ITEMS.some(i => '#' + i.id === location.hash)) quiet($('map').hidden ? cur.band.id : 'map'); });
+$('card').addEventListener('close', () => { hush(); film?.close(); if (ITEMS.some(i => '#' + i.id === location.hash)) quiet($('map').hidden ? cur.band.id : 'map'); });
 
 /* ---------- صحنه‌ها: یکی روی بوم، چندتا آماده در حافظه ---------- */
 const world = makeWorld($('world')); if (!world) B.classList.add('nogl');
@@ -251,6 +253,7 @@ const watching = () => $('player').classList.contains('watching');
 function watch(v) { $('player').classList.toggle('watching', v); $('watch').setAttribute('aria-pressed', v); $('watch').setAttribute('aria-label', v ? 'برگشت به قصه' : 'فقط تماشا'); $('panel').inert = $('dock').inert = v; if (ctl) { ctl.autoRotate = v && !calm; ctl.autoRotateSpeed = .55; } }
 $('watch').onclick = () => watch(!watching());
 addEventListener('keydown', e => {
+  if ($('card').open && !e.target.matches('input') && !$('finder').open) { if (e.key === 'ArrowLeft') turn(1); else if (e.key === 'ArrowRight') turn(-1); else if (e.key === ' ' && film?.busy && !e.target.closest('button,a')) { e.preventDefault(); film.toggle(); } return; }
   if (e.target.matches('input:not([type=checkbox])') || $('card').open || $('finder').open) return;
   if (P) { if (e.key === ' ' && !e.target.closest('button,a,input')) { e.preventDefault(); $('play').click(); } else if (e.key === 'ArrowLeft') $('next').click(); else if (e.key === 'ArrowRight') $('prev').click(); else if (e.key === 'Escape') watching() ? watch(false) : leave(); }
   else if (e.key === '/') { e.preventDefault(); openFind(); } else if (/^Arrow(Left|Right)$/.test(e.key) && zone?.band) pick(zone, zone.i + (e.key === 'ArrowLeft' ? 1 : -1));
@@ -284,7 +287,7 @@ function frame(now) {
   const id = secs[at].id; if (accent !== id) { accent = id; $('gauge').className = 'gauge ' + id; }
   const room = !$('room').hidden, charted = !$('map').hidden, here = P ? P.info.band.tone || P.info.band.id : room ? WORKSHOP.tone : id; hum.at(here);
   if (nam) { let sp = null; if (P) sp = watching() ? null : $('namSpot').getBoundingClientRect(); else if (charted) sp = null; else if (room) sp = $('roomSpot').getBoundingClientRect(); else { let d = 1e9; for (const e of spots) { const r = e.getBoundingClientRect(), q = Math.abs(r.top + r.height / 2 - H * .42); if (q < d) { d = q; sp = r; } } } nam.frame(dt, sp, here, (mt.x + 1) / 2 * W, (1 - mt.y) / 2 * H); }
-  if (!world || ((room || charted) && !P)) return; const sm = P?.info.craft ? MOODS.indexOf(P.page === 'plan' ? 'plan' : 'studio') : Math.max(0, BANDS.findIndex(b => b.id === here)); world.mood(sm);
+  if (!world || film?.busy || ((room || charted) && !P)) return; const sm = P?.info.craft ? MOODS.indexOf(P.page === 'plan' ? 'plan' : 'studio') : Math.max(0, BANDS.findIndex(b => b.id === here)); world.mood(sm);
   mouse.lerp(mt, 1 - Math.exp(-dt * 3)); const sky = world.sky; sky.uM.value.copy(calm ? v.set(0, 0, 0) : mouse);
   if (P) { sky.uA.value = sky.uB.value = sm; sky.uE.value = -2; if (P.def) runPlayer(dt, W, H); else { stageScene(P.id, dt); } }
   else {

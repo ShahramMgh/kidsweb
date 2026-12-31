@@ -51,7 +51,7 @@ const dress = (m, kind) => {
   return m;
 };
 export const mat = (color, o = {}) => o.metalness > .5 ? new THREE.MeshStandardMaterial({ color, ...o }) : dress(new THREE.MeshStandardMaterial({ color, roughness: .78, ...o }), o.roughness === 1 ? (o.transparent ? 'mist' : 'soft') : 'clay');
-const waterMat = o => dress(new THREE.MeshStandardMaterial({ color: '#fff', ...o, roughness: .12, metalness: .05, envMapIntensity: 1.6 }), 'water');
+export const waterMat = o => dress(new THREE.MeshStandardMaterial({ color: '#fff', ...o, roughness: .12, metalness: .05, envMapIntensity: 1.6 }), 'water');
 // نورانی‌ها: وسطشان داغ‌تر از لبه است و رنگ‌های گرم مثل گدازه می‌جوشند
 export const glow = (color, o = {}) => {
   const m = new THREE.MeshBasicMaterial({ color, ...o }); m.color.multiplyScalar(1.35);

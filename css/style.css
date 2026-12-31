@@ -331,3 +331,14 @@ dialog[open]{animation:pop .7s var(--ease)}dialog[open]::backdrop{animation:fade
   #card{width:calc(100vw - 24px)}.card-in{grid-template-columns:minmax(0,1fr);grid-template-rows:min(34dvh,290px) minmax(0,1fr);min-height:0;max-height:92dvh}.card-copy{padding:16px 22px 20px;justify-content:start}.card-copy .kins{grid-template-columns:1fr 1fr}.card-copy .nav{bottom:-20px;margin-bottom:-20px;padding-bottom:16px}
   #shelves .pro{margin:26px -18px 0;padding:32px 24px 40px}#shelves .pro ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 24px}#shelves .pro img{outline-offset:4px}
 }
+
+/* انیمیشن کارت پدیده */
+.film{position:absolute;inset:0;z-index:1;opacity:0;transition:opacity .7s}.film.ready{opacity:1}
+.film canvas{position:absolute;inset:0;width:100%!important;height:100%!important;touch-action:pan-y;cursor:grab}.film canvas:active{cursor:grabbing}
+.film-bar{position:absolute;inset:auto 0 0;padding:54px 26px 20px;background:linear-gradient(rgb(8 10 28/0),rgb(8 10 28/.72));pointer-events:none}.film-bar>div{display:flex;align-items:center;gap:18px;pointer-events:auto}
+.film-bar .round{width:48px;height:48px;background:rgb(255 255 255/.2)}.film-bar .round:hover{background:#fff}
+.film-cap{margin:0 0 10px;min-height:1.7em;color:#fff;font-size:clamp(17px,1.500vw,21px);font-weight:700;line-height:1.7;text-wrap:balance;text-shadow:0 1px 10px rgb(0 0 0/.6);animation:cap .5s var(--ease)}
+@keyframes cap{from{opacity:0;transform:translateY(8px)}}
+#cardArt::after{z-index:2;pointer-events:none;background:linear-gradient(to right,rgb(var(--deepc)),rgb(var(--deepc)/0) 9%)}
+@media (max-width:760px){.card-in{grid-template-rows:min(44dvh,380px) minmax(0,1fr)}.film-bar{padding:40px 16px 8px}.film-cap{font-size:16px;margin-bottom:2px}.film-bar .round{width:44px;height:44px}#cardArt::after{background:none}}
+@media (prefers-reduced-motion:reduce){.film,.film-cap{transition:none;animation:none}}
