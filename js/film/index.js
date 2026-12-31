@@ -14,6 +14,7 @@ export const FILMS = { ...SKY, ...LIFE, ...LAND, ...SEA, ...TIME, ...DEEP };
 const NEED = { tree: 'tree', pine: 'pine', rock: 'rock', bird: 'bird', flower: 'flower', butterfly: 'butterfly', coral: 'coral_branch', mammoth: 'mammoth', ground: 'grass' };
 const specOf = id => { const f = FILMS[id]; return [f?.s || SPEC[id], f?.x].filter(Boolean).join(' ; '); };
 const needs = spec => [...new Set(spec.split(' ; ').flatMap(t => { const [k, a = ''] = t.trim().split(':'); return k === 'm' ? [a.split(',')[0]] : k === 'fish' ? [/#(?!f58a2a)/.test(a) ? 'tang' : 'clownfish'] : NEED[k] ? [NEED[k]] : []; }))];
+const LOW = .38; // قاب کمی پایین‌تر را می‌بیند تا نوار پخش روی صحنه نیفتد
 const ICON = { play: '<path d="M8 5L19 12L8 19Z"/>', pause: '<path d="M8 5V19M16 5V19"/>' };
 
 export function makeFilm(host) {
@@ -32,7 +33,7 @@ export function makeFilm(host) {
     const c = film?.c; if (c) { const i = Math.min(c.length - 1, Math.floor(u * c.length)); if (cap.dataset.i !== cur.id + i) { cap.dataset.i = cur.id + i; cap.textContent = c[i]; cap.style.animation = 'none'; void cap.offsetWidth; cap.style.animation = ''; } } else cap.textContent = '';
   }
   function look(dt) {
-    if (!drag) { const k = Math.exp(-dt * 1.6); yaw *= k; pit *= k; } const a = w.cam.aspect, h = a > 1 ? 3.02 / a : 3.02, d = 21, y = yaw + (calm ? 0 : .07 * Math.sin(tick * .35)), p = pit + (calm ? 0 : .025 * Math.sin(tick * .27)); w.cam.fov = 2 * Math.atan(h / d) * 180 / Math.PI; w.cam.near = 12; w.cam.far = 45; w.cam.updateProjectionMatrix(); w.cam.position.set(Math.sin(y) * Math.cos(p) * d, Math.sin(p) * d, .7 + Math.cos(y) * Math.cos(p) * d); w.cam.lookAt(0, 0, .7); w.depth.focus = d;
+    if (!drag) { const k = Math.exp(-dt * 1.6); yaw *= k; pit *= k; } const a = w.cam.aspect, h = a > 1 ? 3.25 / a : 3.25, d = 21, y = yaw + (calm ? 0 : .07 * Math.sin(tick * .35)), p = pit + (calm ? 0 : .025 * Math.sin(tick * .27)); w.cam.fov = 2 * Math.atan(h / d) * 180 / Math.PI; w.cam.near = 12; w.cam.far = 45; w.cam.updateProjectionMatrix(); w.cam.position.set(Math.sin(y) * Math.cos(p) * d, Math.sin(p) * d - LOW, .7 + Math.cos(y) * Math.cos(p) * d); w.cam.lookAt(0, -LOW, .7); w.depth.focus = d;
   }
   const size = () => { const r = box.getBoundingClientRect(), k = `${Math.round(box.clientWidth)}x${Math.round(box.clientHeight)}`; if (!box.clientWidth || k === sizeKey) return; sizeKey = k; w.size(box.clientWidth, box.clientHeight); };
   function frame(now) { if (!on) return; loop = requestAnimationFrame(frame); const dt = clamp((now - last) / 1000 || 0, 0, .05); last = now; if (!cur || document.hidden) return; size(); tick += dt; if (play) t = (t + dt / (film?.d || 10)) % 1; set(t, dt); if (document.activeElement !== bin || play) { bin.value = Math.round(t * 1000); bin.style.setProperty('--p', t * 100 + '%'); } look(dt); w.render(dt); box.classList.add('ready'); }
