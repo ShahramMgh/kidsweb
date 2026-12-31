@@ -1,4 +1,4 @@
-import { THREE, terrain, group, ball, cyl, cone, mesh, loft, mat, glow, swarm, stream, flow, forest, noise, smooth, lerp, clamp, rnd, reseed, tone, fa } from '../kit.js';
+import { sunny, THREE, terrain, group, ball, cyl, cone, mesh, loft, mat, glow, swarm, stream, flow, forest, noise, smooth, lerp, clamp, rnd, reseed, tone, fa } from '../kit.js';
 
 export default function germination() {
   reseed(89);
@@ -18,7 +18,7 @@ export default function germination() {
   const leaves = [[.3, 0], [.3, Math.PI], [.5, .35], [.56, 2.8], [.74, -.3], [.8, 3.5], [.95, .5], [.97, 2.7]].map(([k, a], i) => { const m = mesh(leafGeo(), mat(i % 2 ? '#4fa84a' : '#5fb84f', { side: THREE.DoubleSide }), 0, 0, 0), p = group(m); m.rotation.x = Math.cos(a) < 0 ? -2.29 : -.85; p.rotation.y = a; p.k = k; p.i = i; g.add(p); return p; });
   const buds = [[.95, .4], [.88, 2.7], [.75, 5.2]].map(([k, a]) => { const f = group(); for (let i = 0; i < 5; i++) { const q = ball(.13, '#ff8fb8', Math.cos(i * 1.257) * .15, Math.sin(i * 1.257) * .15, 0, 1); q.scale.z = .4; f.add(q); } f.add(ball(.09, '#ffd23e', 0, 0, .05, 1)); f.k = k; f.a = a; g.add(f); return f; });
   const pods = [[.7, .8], [.62, 3.6], [.5, 5.6]].map(([k, a]) => { const p = loft([[0, 0, .03], [.1, -.25, .07], [.12, -.55, .08], [.02, -.85, .03]], '#8fd05a', '#79b845'); p.k = k; p.a = a; g.add(p); return p; });
-  const sun = ball(.55, glow('#ffc928'), 2.9, 4.6, -1.5, 3); sun.castShadow = false; g.add(sun); const rays = flow([[2.5, 4.2, -1.2], [1.5, 3.1, -.2], [.5, 2.1, .5]], { n: 7, color: '#ffd84a', size: .1, speed: .25 }); g.add(rays);
+  const sun = sunny(.55, 2.9, 4.6, -1.5); sun.castShadow = false; g.add(sun); const rays = flow([[2.5, 4.2, -1.2], [1.5, 3.1, -.2], [.5, 2.1, .5]], { n: 7, color: '#ffd84a', size: .1, speed: .25 }); g.add(rays);
   const drink = [-1, 1].map(s => flow([[s * 1.7, -.7, FZ], [s * 1, SY - .1, FZ], [s * .45, SY, FZ]], { n: 6, color: '#2f9fe0', size: .08, speed: .3 })), up = flow([[.13, SY - 1.7, FZ + .08], [.13, SY, FZ + .1], [.13, 1.2, FZ + .1]], { n: 9, color: '#2f9fe0', size: .06, speed: .25 }); g.add(...drink, up);
   const rain = swarm({ n: 90, size: .045, material: glow('#2f9fe0'), init: p => { p.x = rnd(-3.6, 3.6); p.z = rnd(-2.6, .4); p.u = rnd(1); p.sy = 3; p.s = 0; }, step: (p, dt) => { p.u += dt * 1.3; if (p.u > 1) { p.u = 0; p.s = pour > .1 ? 1 : 0; } p.y = lerp(4.2, .05, p.u); } }); g.add(rain);
   const dry = ['#6b452e', '#7d5237', '#96653f'].map(c => new THREE.Color(c)), mud = ['#432a1c', '#4f3323', '#6e4a30'].map(c => new THREE.Color(c));

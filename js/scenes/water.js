@@ -1,4 +1,4 @@
-import { terrain, swarm, flow, forest, ball, cloud, cone, mat, glow, group, mesh, noise, smooth, lerp, clamp, rnd, reseed, fa, THREE, lawn } from '../kit.js';
+import { sunny, terrain, swarm, flow, forest, ball, cloud, cone, mat, glow, group, mesh, noise, smooth, lerp, clamp, rnd, reseed, fa, THREE, lawn } from '../kit.js';
 
 export default function water() {
   reseed(5);
@@ -21,8 +21,8 @@ export default function water() {
   let wt = 0, heat = .5, amt = [0, 0, 0, 0, 0], cx = 2.6, size = 0, dark = 0;
   const sea = terrain({ x0: .1, x1: 4.99, z0: -3.49, z1: 3.49, nx: 26, nz: 30, base: -1.7, h: (x, z) => .02 + .05 * Math.sin(x * 2.4 + wt * 1.6) + .04 * Math.sin(z * 2 + x + wt * 1.2), color: () => '#2f9fdc', layers: [['#1f86c4', 1]], vary: .14, material: { transparent: true, opacity: .8, roughness: .3 } });
   g.add(sea);
-  const sun = ball(.7, glow('#ffc928'), 3.6, 5, -2.4, 3); sun.castShadow = false;
-  const rays = group(); for (let i = 0; i < 12; i++) { const c = cone(.1, .42, glow('#ffc928'), 0, 0, 0, 4), a = i / 12 * 6.283; c.position.set(Math.cos(a) * 1.05, Math.sin(a) * 1.05, 0); c.rotation.z = a - Math.PI / 2; c.castShadow = false; rays.add(c); }
+  const sun = sunny(.7, 3.6, 5, -2.4); sun.castShadow = false;
+  const rays = group();
   rays.position.copy(sun.position); g.add(sun, rays);
   const list = []; for (let i = 0; i < 110; i++) { const x = rnd(-4.8, .3), z = rnd(-3.3, 3.3), y = h(x, z); if (y > .15 && y < 1.3 && Math.abs(z - rz(x)) > .4) list.push([x, y, z, rnd(.45, .8)]); }
   g.add(forest(list));

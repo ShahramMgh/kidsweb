@@ -1,4 +1,4 @@
-import { THREE, terrain, forest, house, child, cloud, group, ball, cone, glow, mat, mesh, swarm, flow, beam, noise, smooth, lerp, clamp, rnd, reseed, fa, lawn, scatter } from '../kit.js';
+import { sunny, THREE, terrain, forest, house, child, cloud, group, ball, cone, glow, mat, mesh, swarm, flow, beam, noise, smooth, lerp, clamp, rnd, reseed, fa, lawn, scatter } from '../kit.js';
 
 export const needs = ['flower'];
 
@@ -10,7 +10,7 @@ export default function rainbow() {
   { const at = []; for (let i = 0; i < 40; i++) { const x = rnd(-4.7, 4.7), z = rnd(-.4, 3.3); at.push([x, h(x, z), z, rnd(.5, .85)]); } g.add(scatter('flower', at, {}, { vary: ['petal'], colors: ['#ff8fb4', '#ffd84a', '#ffffff', '#b48cf0'], tilt: .3 })); }
   const tr = []; for (let i = 0; i < 30; i++) { const x = rnd(-4.7, 1), z = rnd(2, 3.3) * (i % 2 ? 1 : -1); tr.push([x, h(x, z), z, rnd(.5, .9)]); } g.add(forest(tr, '#3f9b57', 'round'), house(-1.4, h(-1.4, 1.1), 1.1, .95));
   const kid = child('#e4572e', 3.3, h(3.3, 0), 0, 1.5); kid.rotation.y = -Math.PI / 2; g.add(kid);
-  const sun = ball(.6, glow('#ffc928'), 0, 0, 0, 3); sun.castShadow = false; g.add(sun);
+  const sun = sunny(.6, 0, 0, 0); sun.castShadow = false; g.add(sun);
   const clip = new THREE.Plane(new THREE.Vector3(0, 1, 0), -.12), BR = 3.4;
   // کمان در صفحه‌ای عمود بر پرتو خورشید
   const bow = group(), bands = COLORS.map((c, i) => { const r = BR - i * .13, m = new THREE.Mesh(new THREE.RingGeometry(r - .132, r, 90), glow(c, { transparent: true, side: THREE.DoubleSide, clippingPlanes: [clip], depthWrite: false })); bow.add(m); return m; }); bow.rotation.y = Math.PI / 2; bow.position.x = -3.4; g.add(bow);

@@ -66,7 +66,7 @@ export const glow = (color, o = {}) => {
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vO,vNg,vVg;uniform float uT;' + GLNOISE).replace('#include <color_fragment>', `#include <color_fragment>
       float nl=length(vNg),nv=nl>1e-5?abs(dot(vNg/nl,normalize(vVg))):1.;diffuseColor.rgb*=mix(.72,1.18,nv);
       vec3 gc=diffuseColor.rgb;float hot=smoothstep(1.4,2.6,gc.r/max(gc.g,.02))*smoothstep(1.3,2.,gc.g/max(gc.b,.01))*step(.45,gc.r);
-      if(hot>0.){float f=fbm3(vO*1.5+vec3(0.,-uT*.35,0.)+fbm3(vO*1.2)*1.4);diffuseColor.rgb=mix(gc,gc*mix(1.15,3.8,smoothstep(.3,.62,f))*(.7+.6*nv),hot);}`);
+      if(hot>0.){float f=fbm3(vO*1.5+vec3(0.,-uT*.35,0.)+fbm3(vO*1.2)*1.4);diffuseColor.rgb=mix(gc,gc*mix(1.1,2.9,smoothstep(.3,.66,f))*(.7+.6*nv),hot);}`);
   };
   m.customProgramCacheKey = () => 'zr-glow'; return m;
 };
@@ -165,7 +165,7 @@ function puffs(src) {
       vC=instanceColor;
       #endif
       vL=normalize((viewMatrix*vec4(-.45,.8,.45,0.)).xyz);vec4 q=modelViewMatrix*c;q.xy+=position.xy*s*1.75;q.z+=s*.5;gl_Position=projectionMatrix*q;}`,
-    fragmentShader: GLNOISE + `uniform vec3 uC,uE;uniform float uO,uT;varying vec2 vU;varying vec3 vC,vL;varying float vS;void main(){float r=length(vU);if(r>1.)discard;float n=fbm3(vec3(vU*1.5+vS*40.,uT*.22+vS*9.));float a=smoothstep(.92,.2,r+(n-.5)*1.1);vec3 N=normalize(vec3(vU+(n-.5)*.7,sqrt(max(0.,1.-r*r))+.25));float l=.42+.72*max(0.,dot(N,vL))+(n-.5)*.35;gl_FragColor=vec4(uC*vC*l+uE,a*uO);}` });
+    fragmentShader: GLNOISE + `uniform vec3 uC,uE;uniform float uO,uT;varying vec2 vU;varying vec3 vC,vL;varying float vS;void main(){float r=length(vU);if(r>1.)discard;float n=fbm3(vec3(vU*1.5+vS*40.,uT*.22+vS*9.));float a=smoothstep(.92,.2,r+(n-.5)*1.1);vec3 N=normalize(vec3(vU+(n-.5)*.7,sqrt(max(0.,1.-r*r))+.25));float l=.62+.55*max(0.,dot(N,vL))+(n-.5)*.22;gl_FragColor=vec4(uC*vC*l+uE,a*uO);}` });
   m.color = color; m.emissive = m.uniforms.uE.value; m.opacity = src.opacity; return m;
 }
 
@@ -195,10 +195,27 @@ export function swarm({ n, geo, color = 0xffffff, size = .08, material, init, st
   return m;
 }
 
+// قطرهٔ نوری: سرِ گرد رو به جلو و دنبالهٔ باریک
+const cometGeo = new THREE.LatheGeometry(Array.from({ length: 19 }, (_, i) => { const u = i / 18; return new THREE.Vector2(u < .72 ? .5 * Math.pow(u / .72, 1.35) : .5 * Math.sqrt(Math.max(0, 1 - ((u - .72) / .28) ** 2)), -1.7 + u * 2.5); }), 12);
+
+/* خورشید: گوی گرم با هالهٔ نرم و پرتوهای آهسته */
+const haloGeo = new THREE.PlaneGeometry(2, 2);
+export function halo(r, color = '#ffc56b', power = 1) {
+  const m = new THREE.Mesh(haloGeo.clone(), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uT: clock, uC: { value: new THREE.Color(color) }, uP: { value: power } },
+    vertexShader: 'varying vec2 vU;void main(){vU=position.xy;float s=length(modelMatrix[0].xyz);vec4 q=modelViewMatrix*vec4(0.,0.,0.,1.);q.xy+=position.xy*s;gl_Position=projectionMatrix*q;}',
+    fragmentShader: GLNOISE + 'uniform vec3 uC;uniform float uT,uP;varying vec2 vU;void main(){float r=length(vU);if(r>1.)discard;float a=atan(vU.y,vU.x),e=1.-r,s=n3(vec3(cos(a)*3.2,sin(a)*3.2,uT*.12))*n3(vec3(cos(a)*7.,sin(a)*7.,uT*.09+4.));float g=pow(e,4.6)*2.6+pow(e,1.8)*.16+s*pow(e,2.4)*.8;gl_FragColor=vec4(uC*g*uP,1.);}' }));
+  m.scale.setScalar(r); m.renderOrder = 5; m.frustumCulled = false; m.raycast = () => {}; return m;
+}
+export function sunny(r, x = 0, y = 0, z = 0) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 48, 32), new THREE.ShaderMaterial({ uniforms: { uT: clock }, vertexShader: 'varying vec3 vP,vN,vV;void main(){vP=position;vec4 q=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-q.xyz);gl_Position=projectionMatrix*q;}',
+    fragmentShader: GLNOISE + `uniform float uT;varying vec3 vP,vN,vV;void main(){float e=clamp(dot(normalize(vN),normalize(vV)),0.,1.),f=fbm3(vP*${(2.2 / r).toFixed(2)}+uT*.07);vec3 c=mix(vec3(1.,.72,.32),vec3(1.,.90,.62),smoothstep(0.,.9,e+(f-.5)*.5));gl_FragColor=vec4(c*mix(1.7,2.3,e),1.);}` }));
+  m.position.set(x, y, z); m.add(halo(r * 4.2)); return m;
+}
+
 /* پیکان‌هایی که روی یک مسیر حرکت می‌کنند. amount بین ۰ و ۱ */
 export function flow(points, { n = 12, color = '#fff', size = .1, speed = .2, closed = false, geo, basic = true } = {}) {
   const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)), closed);
-  const g = geo || new THREE.ConeGeometry(.75, 2.1, 7);
+  const g = geo || cometGeo.clone();
   const m = new THREE.InstancedMesh(g, basic ? glow(color) : mat(color), n);
   m.frustumCulled = false;
   const M = new THREE.Matrix4(), P = new THREE.Vector3(), T = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
@@ -269,7 +286,8 @@ export function stream(points, r, material, flat = .45) {
 
 /* صداهای ساده که در خود مرورگر ساخته می‌شوند */
 let ac; export const audio = { on: true, live: false }; // live فقط هنگام سفر روشن است
-const ctx = () => { if (!audio.on || !audio.live) return null; try { ac = ac || new AudioContext(); ac.resume(); return ac; } catch { return null; } };
+export const context = () => { try { ac = ac || new AudioContext(); ac.resume(); return ac; } catch { return null; } };
+const ctx = () => audio.on && audio.live ? context() : null;
 export function rumble(sec = 2, vol = .35, freq = 110) {
   const a = ctx(); if (!a) return;
   const b = a.createBuffer(1, a.sampleRate * sec, a.sampleRate), d = b.getChannelData(0); let l = 0;

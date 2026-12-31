@@ -1,4 +1,4 @@
-import { THREE, terrain, swarm, flow, forest, house, ball, box, cyl, glow, mat, group, mesh, noise, smooth, lerp, clamp, rnd, reseed, fa } from '../kit.js';
+import { sunny, THREE, terrain, swarm, flow, forest, house, ball, box, cyl, glow, mat, group, mesh, noise, smooth, lerp, clamp, rnd, reseed, fa } from '../kit.js';
 
 export default function warming() {
   reseed(31);
@@ -16,7 +16,7 @@ export default function warming() {
   for (const [x, z, hh, c] of [[3.1, -2.2, 1.5, '#f6d9b8'], [3.8, -2.4, 2, '#e9b9a0'], [4.4, -1.7, 1.2, '#cfe0ea'], [3.5, -1.4, .9, '#f6d9b8']]) { city.add(box(.55, hh, .55, c, x, .3 + hh / 2, z)); for (let y = .55; y < hh; y += .32) city.add(box(.57, .1, .4, '#4a86a8', x, .3 + y, z)); }
   [[2.6, .3, '#e4572e'], [2.55, 1.6, '#e4a12e'], [2.75, 2.7, '#8d5fb0']].forEach(([x, z, c]) => city.add(house(x, h(x, z), z, .85, '#fff3dc', c)));
   const plant = group(box(1, .6, .8, '#9a5b52', 0, .3, 0), cyl(.13, .18, 1.3, '#c98a7a', -.25, .95, 0), cyl(.13, .18, 1.6, '#c98a7a', .22, 1.1, 0)); plant.position.set(4, .32, .9); city.add(plant); g.add(city);
-  const sun = ball(.75, glow('#ffc928'), 2.8, 7, -3, 3); sun.castShadow = false; g.add(sun);
+  const sun = sunny(.75, 2.8, 7, -3); sun.castShadow = false; g.add(sun);
   const smoke = swarm({ n: 50, size: .2, material: mat('#8b8590', { roughness: 1 }), init: p => { p.u = rnd(1); p.k = rnd(.6, 1.2); }, step: (p, dt, t) => { p.u += dt * .28; if (p.u > 1) { p.u = 0; p.on = Math.random() < emit; } p.x = (p.i % 2 ? 3.75 : 4.22) - p.u * p.u * .8 + .08 * Math.sin(t * 2 + p.i); p.y = 2.1 + p.u * 1.7; p.z = .9; p.s = p.on ? p.k * (.35 + p.u) * (1 - smooth(.7, 1, p.u)) : 0; } });
   // مولکول‌های گاز گلخانه‌ای
   const co2 = new THREE.BufferGeometry(); { const a = [new THREE.IcosahedronGeometry(1, 1), new THREE.IcosahedronGeometry(.75, 1).translate(1.45, 0, 0), new THREE.IcosahedronGeometry(.75, 1).translate(-1.45, 0, 0)]; const pos = [], nor = []; a.forEach(q => { pos.push(...q.attributes.position.array); nor.push(...q.attributes.normal.array); }); co2.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); co2.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); }

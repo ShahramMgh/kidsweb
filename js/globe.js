@@ -1,5 +1,5 @@
 // کرهٔ زمین با خط ساحلی دقیق و شیدر: قاره‌ها، دریا، ابر، یخ و گدازه. قاره‌ها می‌توانند تا پانگه‌آ عقب بروند.
-import { THREE, glow, group, mesh, lerp, clock, GLNOISE } from './kit.js';
+import { THREE, halo, glow, group, mesh, lerp, clock, GLNOISE } from './kit.js';
 
 const rad = Math.PI / 180;
 export const ll = (lat, lon, r = 1) => new THREE.Vector3(Math.cos(lat * rad) * Math.cos(lon * rad) * r, Math.sin(lat * rad) * r, -Math.cos(lat * rad) * Math.sin(lon * rad) * r);
@@ -94,8 +94,8 @@ export function moonBall(r, x = 0, y = 0, z = 0) {
 /* خورشید با سطح جوشان */
 export function sunBall(r, x = 0, y = 0, z = 0) {
   const m = new THREE.ShaderMaterial({ uniforms: { uT: clock }, vertexShader: 'varying vec3 vP,vN,vV;void main(){vP=normalize(position);vec4 q=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-q.xyz);gl_Position=projectionMatrix*q;}',
-    fragmentShader: GLNOISE + 'uniform float uT;varying vec3 vP,vN,vV;void main(){float f=fbm3(vP*5.+vec3(uT*.08)+fbm3(vP*3.-uT*.05)*1.6),e=pow(clamp(dot(normalize(vN),vV),0.,1.),.55);vec3 c=mix(vec3(1.,.22,.02),vec3(1.,.74,.22),smoothstep(.3,.68,f))*mix(.8,2.9,e);gl_FragColor=vec4(c,1.);}' });
-  return mesh(new THREE.SphereGeometry(r, 64, 48), m, x, y, z, false);
+    fragmentShader: GLNOISE + 'uniform float uT;varying vec3 vP,vN,vV;void main(){float f=fbm3(vP*5.+vec3(uT*.08)+fbm3(vP*3.-uT*.05)*1.6),e=pow(clamp(dot(normalize(vN),vV),0.,1.),.55);vec3 c=mix(vec3(1.,.40,.10),vec3(1.,.80,.42),smoothstep(.25,.72,f))*mix(.95,1.75,e);gl_FragColor=vec4(c,1.);}' });
+  const o = mesh(new THREE.SphereGeometry(r, 64, 48), m, x, y, z, false); o.add(halo(r * 3.4, '#ff9a4a', .8)); return o;
 }
 
 /* کرهٔ صفحهٔ اول: پوسته باز می‌شود و گوشته و هسته پیدا می‌شوند. open(زاویه) */
