@@ -12,11 +12,13 @@ function pack(N, W, H, rounds, pad) {
     for (const n of N) { n.x = Math.max(n.r + 2, Math.min(W - n.r - 2, n.x)); n.y = Math.max(n.r + 2, Math.min(H - n.r - 2, n.y)); }
   }
 }
-export function bubbles(box, calm) {
-  const el = [...box.querySelectorAll('.bub')], svg = box.querySelector('svg'), ids = el.map(e => e.dataset.id), pairs = LINKS.filter(l => ids.includes(l[0]) && ids.includes(l[1])); let N = [], last = 0;
+export function bubbles(box, calm, max = 8) {
+  const every = [...box.querySelectorAll('.bub')], svg = box.querySelector('svg'), more = box.parentElement.querySelector('.rest'); let el, ids, pairs, N = [], last = 0;
+  const cut = n => { el = every.slice(0, n); every.forEach((e, i) => { e.hidden = i >= n; }); ids = el.map(e => e.dataset.id); pairs = LINKS.filter(l => ids.includes(l[0]) && ids.includes(l[1])); last = 0; }; cut(every.length > max + 2 ? max : every.length);
+  if (el.length < every.length) { more.hidden = false; more.textContent = `${(every.length - el.length).toLocaleString('fa-IR')} تای دیگر را هم نشان بده`; more.onclick = () => { const k = el.length; cut(every.length); lay(); more.hidden = true; every[k].focus({ preventScroll: true }); }; }
   const lay = () => {
     const W = box.clientWidth; if (!W || W === last) return; last = W; const small = W < 620, s = small ? .60 : Math.min(1.12, W / 1250);
-    N = ids.map((id, i) => ({ r: (76 + 40 * hash(id) + Math.min(5, kin(id).length) * 5) * s, id, i })); const area = N.reduce((a, n) => a + Math.PI * (n.r + 9) ** 2, 0), H = Math.max(small ? 380 : 440, area / .74 / W), cols = Math.max(2, Math.round(Math.sqrt(N.length * W / H)));
+    N = ids.map((id, i) => ({ r: (76 + 40 * hash(id) + Math.min(5, kin(id).length) * 5) * s, id, i })); const area = N.reduce((a, n) => a + Math.PI * (n.r + 9) ** 2, 0), H = Math.max(small ? 300 : 320, area / .74 / W), cols = Math.max(2, Math.round(Math.sqrt(N.length * W / H)));
     N.forEach((n, i) => { const row = Math.floor(i / cols); n.x = W - ((i % cols) + .5 + (row % 2 ? .3 : -.1)) * W / cols; n.y = (row + .5) * H / Math.ceil(N.length / cols); }); pack(N, W, H, 260, small ? 8 : 16);
     box.style.height = H + 'px'; N.forEach((n, i) => { el[i].style.cssText = `left:${(n.x - n.r).toFixed(1)}px;top:${(n.y - n.r).toFixed(1)}px;width:${(n.r * 2).toFixed(1)}px;--f:${(7 + hash(n.id + 'f') * 6).toFixed(1)}s;--w:${(-hash(n.id + 'w') * 9).toFixed(1)}s;--fs:${Math.max(13.5, n.r * .185).toFixed(1)}px`; });
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = pairs.map(([a, b]) => { const p = N[ids.indexOf(a)], q = N[ids.indexOf(b)]; return `<line x1="${p.x | 0}" y1="${p.y | 0}" x2="${q.x | 0}" y2="${q.y | 0}" data-a="${a}" data-b="${b}"/>`; }).join('');
@@ -47,6 +49,7 @@ export function makeMap(cv, info, { calm, bell }) {
     if (s > .3) { x.textAlign = 'right'; x.textBaseline = 'alphabetic'; BANDS.forEach((b, k) => { const y = oy + RH * k * s; if (y > H || y + RH * s < 200) return; const fs = Math.max(17, 40 * s); x.font = `600 ${fs}px "Playpen Sans Arabic",Vazirmatn,sans-serif`; x.fillStyle = f ? 'rgba(255,255,255,.3)' : 'rgba(255,255,255,.85)'; x.fillText(b.name, W - side() - 26, Math.max(W > 820 ? 150 : 170, Math.min(y + RH * s - 18, y + 62 * s + 14))); }); }
     x.textAlign = 'center'; x.textBaseline = 'top';
     for (const n of N) { const px = X(n), py = Y(n), r = n.r * s * (n === f ? 1.12 : 1); if (px < -r || px > W + r || py < -r - 30 || py > H + r) continue; load(n); const goal = !f || n === f || near.has(n.id) ? 1 : .22; if (Math.abs(goal - n.a) > .01) { n.a = calm ? goal : mix(n.a, goal, 1 - Math.exp(-dt * 9)); busy = true; } x.globalAlpha = n.a; x.fillStyle = 'rgba(255,255,255,.16)'; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); if (n.img) x.drawImage(n.img, px - r, py - r, r * 2, r * 2); x.lineWidth = n === f ? 4 : n.live ? 3 : 1.5; x.strokeStyle = n === f ? '#ffe0a3' : n.live ? '#fff' : 'rgba(255,255,255,.55)'; x.beginPath(); x.arc(px, py, r, 0, 7); x.stroke();
+      if (got.has(n.id)) { const q = Math.max(6, r * .26), a = px + r * .72, b = py - r * .72; x.fillStyle = '#ffe0a3'; x.beginPath(); x.arc(a, b, q, 0, 7); x.fill(); x.strokeStyle = '#2a2438'; x.lineWidth = q * .26; x.beginPath(); x.moveTo(a - q * .42, b + q * .02); x.lineTo(a - q * .1, b + q * .36); x.lineTo(a + q * .46, b - q * .34); x.stroke(); }
       if (s > .42 || n.live || (f && goal === 1)) { const fs = Math.max(12, Math.min(19, (n.live ? 25 : 21) * s)); x.font = `700 ${fs}px Vazirmatn,Tahoma,sans-serif`; x.lineJoin = 'round'; x.lineWidth = 4; x.strokeStyle = 'rgba(10,10,30,.55)'; x.strokeText(n.name, px, py + r + 5); x.fillStyle = '#fff'; x.fillText(n.name, px, py + r + 5); } x.globalAlpha = 1; }
     if (busy) ask();
   }
@@ -54,7 +57,11 @@ export function makeMap(cv, info, { calm, bell }) {
     sel = n; info.hidden = !n; if (!n) { ask(); return; } bell(2 + n.k); info.className = n.band.id; info.innerHTML = `<button class="round" type="button" aria-label="بستن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></button><img src="${n.live ? 'thumbs' : 'cards'}/${n.id}.webp" alt="" width="640" height="440"><h2></h2><p></p><a class="btn" href="#${n.id}">${n.live ? 'وارد سفر شو' : 'کامل ببین'}</a><ul class="kins">${kin(n.id).map(([k]) => `<li><button type="button" data-go="${k}"><img src="${by[k].live ? 'thumbs' : 'cards'}/${k}.webp" alt="" width="72" height="72"><span><b></b></span></button></li>`).join('')}</ul>`;
     info.querySelector('h2').textContent = n.name; info.querySelector('p').textContent = n.text; info.querySelectorAll('.kins span').forEach((e, i) => { const [k, t] = kin(n.id)[i]; e.firstChild.textContent = by[k].name; e.append(t); }); info.scrollTop = 0; if (fly) go(n);
   }
-  info.onclick = e => { if (e.target.closest('.round')) show(null); const g = e.target.closest('[data-go]'); if (g) show(by[g.dataset.go]); };
+  let got = new Set(); const list = document.getElementById('mapList');
+  const fill = () => { list.innerHTML = BANDS.map(b => `<section class="${b.id}"><h2>${b.name}</h2><ul>${[...b.live, ...b.items].map(([id, name]) => `<li><button type="button" data-go="${id}"><img src="${by[id].live ? 'thumbs' : 'cards'}/${id}.webp" alt="" loading="lazy" width="52" height="52"><span><b>${name}</b>${kin(id).slice(0, 3).map(([k]) => by[k].name).join('، ')}</span></button></li>`).join('')}</ul></section>`).join(''); };
+  let from = null; list.onclick = e => { const g = e.target.closest('[data-go]'); if (!g) return; from = g; show(by[g.dataset.go], false); const h = info.querySelector('h2'); h.tabIndex = -1; h.focus({ preventScroll: true }); };
+  info.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); show(null); from?.focus(); } });
+  info.onclick = e => { if (e.target.closest('.round')) { show(null); from?.focus(); } const g = e.target.closest('[data-go]'); if (g) show(by[g.dataset.go]); };
   const hit = (px, py) => { let best = null, d = 1e9; for (const n of N) { const q = Math.hypot(ox + n.x * s - px, oy + n.y * s - py) - n.r * s; if (q < 10 && q < d) { d = q; best = n; } } return best; };
   const zoom = (k, px = (W - side()) / 2, py = H / 2) => { const z = Math.max(fit * .9, Math.min(2.2, s * k)), q = z / s; ox = px - (px - ox) * q; oy = py - (py - oy) * q; s = z; to = null; clampView(); ask(); };
   const pts = new Map(); let moved = 0, pinch = 0;
@@ -63,6 +70,6 @@ export function makeMap(cv, info, { calm, bell }) {
   for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, e => { if (pts.size === 1 && moved < 8 && t === 'pointerup') { const n = hit(e.clientX, e.clientY); show(n && n !== sel ? n : null); } pts.delete(e.pointerId); pinch = 0; });
   cv.addEventListener('wheel', e => { e.preventDefault(); if (e.ctrlKey || e.metaKey) zoom(Math.exp(-e.deltaY * .01), e.clientX, e.clientY); else if (Math.abs(e.deltaY) >= 100 && !e.deltaX && !e.shiftKey && Number.isInteger(e.deltaY)) zoom(Math.exp(-e.deltaY * .0018), e.clientX, e.clientY); else { ox -= e.deltaX; oy -= e.deltaY; to = null; clampView(); ask(); } }, { passive: false });
   const size = () => { dpr = Math.min(2, devicePixelRatio); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; fit = Math.min(W / RW, .62); clampView(); ask(); }; addEventListener('resize', () => { if (on) size(); });
-  return { zoom, show: id => show(by[id] || null), get sel() { return sel?.id; }, nodes: N,
+  return { zoom, show: id => show(by[id] || null), get sel() { return sel?.id; }, nodes: N, seen(s) { got = s; ask(); }, list() { if (!list.innerHTML) fill(); list.hidden = !list.hidden; cv.hidden = !list.hidden; if (cv.hidden) from = null; else size(); return !list.hidden; },
     open(id) { const first = !ready; if (first) settle(); on = true; size(); if (first) { s = W > 820 ? fit : .46; ox = W > 820 ? 0 : (W - RW * s) / 2; oy = W > 820 ? 60 : 130; clampView(); document.fonts?.ready.then(ask); } if (id) show(by[id]); ask(); }, close() { on = false; if (raf) cancelAnimationFrame(raf); raf = 0; } };
 }

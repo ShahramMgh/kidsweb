@@ -11,10 +11,11 @@ import { DEEP } from './deep.js';
 import { kin } from './links.js';
 import { makeMap, bubbles } from './map.js';
 import { MAKES, WORKSHOP, makeFor, about, thumb, shelves, wire } from './workshop.js';
+import { memo, store, seen, place } from './memory.js';
+import { norm, rank, like } from './words.js';
+import { openBook, wireBook, advice } from './book.js';
 
 const $ = id => document.getElementById(id), B = document.body;
-const store = { get: () => { try { return JSON.parse(localStorage.getItem('zir-o-ru') || '[]'); } catch { return []; } }, add: id => { try { localStorage.setItem('zir-o-ru', JSON.stringify([...new Set([...store.get(), id])])); } catch { /* بدون حافظه هم کار می‌کند */ } } };
-const memo = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch { return null; } };
 /* متن قصه کلمه‌به‌کلمه پدیدار می‌شود، مثل کسی که آرام تعریف می‌کند */
 const tell = (el, text, wait = 0) => { el.replaceChildren(...text.split(' ').flatMap((w, i) => { const e = document.createElement('span'); e.className = 'w'; e.textContent = w; e.style.setProperty('--d', (wait + i * .075).toFixed(2) + 's'); return i ? [' ', e] : [e]; })); return wait + text.split(' ').length * .075; };
 const picture = (id, alt = '') => `<img src="cards/${id}.webp" width="640" height="640" alt="${alt}" loading="lazy" decoding="async">`;
@@ -41,13 +42,13 @@ $('bands').innerHTML = BANDS.map(b => `<section class="band ${b.id}" id="${b.id}
     <ul class="picks">${b.live.map(([id, name]) => `<li><button type="button" data-pick="${id}" aria-label="${name}"><img src="thumbs/${id}.webp" alt="" loading="lazy" width="640" height="440"></button></li>`).join('')}</ul>
   </div>
   <div class="shelf"><div class="shelf-head"><h3>${b.id === 'time' ? 'دل زمان' : b.name}، تکه به تکه</h3><a class="btn soft" href="#map">همه را روی نقشه ببین</a></div>
-  <div class="cluster"><svg aria-hidden="true" preserveAspectRatio="none"></svg>${b.items.map(([id, name]) => `<a class="bub" data-id="${id}" href="#${id}">${picture(id)}<b>${name}</b></a>`).join('')}</div></div></section>`).join('');
+  <div class="cluster"><svg aria-hidden="true" preserveAspectRatio="none"></svg>${b.items.map(([id, name]) => `<a class="bub" data-id="${id}" href="#${id}">${picture(id)}<b>${name}</b></a>`).join('')}</div><button class="btn soft rest" type="button" hidden></button></div></section>`).join('');
 const heard = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); heard.unobserve(e.target); } }), { threshold: .45 });
 document.querySelectorAll('.tale').forEach(t => { const [a, b] = TALES[t.parentElement.id], w = tell(t.querySelector('h2'), a); tell(t.querySelector('p'), b, w + .35); heard.observe(t); t.querySelector('.down').onclick = () => t.nextElementSibling.scrollIntoView(); });
 const stages = BANDS.map(b => ({ band: b, el: document.querySelector(`[data-stage="${b.id}"]`), i: 0, yaw: 0, vy: 0 }));
 function pick(st, i, instant) {
   st.i = (i + st.band.live.length) % st.band.live.length; const [id, name, hook] = st.band.live[st.i], f = st.el.querySelector('.feature');
-  f.querySelector('h3 span').textContent = name; f.querySelector('.hook').textContent = hook; f.querySelector('.btn').href = '#' + id; f.querySelector('.found-it').textContent = store.get().includes(id) ? 'این را دیده‌ای' : '';
+  f.querySelector('h3 span').textContent = name; f.querySelector('.hook').textContent = hook; f.querySelector('.btn').href = '#' + id; f.querySelector('.found-it').textContent = seen.list().includes(id) ? store.get().includes(id) ? 'این سفر را کامل کرده‌ای' : 'این را دیده‌ای' : '';
   st.el.querySelectorAll('.picks button').forEach((b, k) => b.setAttribute('aria-current', k === st.i)); st.yaw = st.vy = 0;
   if (!instant) { f.classList.remove('swap'); void f.offsetWidth; f.classList.add('swap'); }
 }
@@ -60,44 +61,55 @@ stages.forEach(st => {
 });
 document.querySelectorAll('.cluster').forEach(c => bubbles(c, calm));
 
-$('gauge').innerHTML = '<i></i>' + BANDS.map((b, i) => `<a href="#${b.id}" style="top:${i / BANDS.length * 100}%"><span dir="rtl">${b.name}، ${b.depth}</span></a>`).join('') + '<a href="#core" style="top:100%"><span dir="rtl">هستهٔ زمین</span></a>';
+let map = null; $('gauge').innerHTML = '<i></i>' + BANDS.map((b, i) => `<a href="#${b.id}" style="top:${i / BANDS.length * 100}%"><span dir="rtl">${b.name}، ${b.depth}</span></a>`).join('') + '<a href="#core" style="top:100%"><span dir="rtl">هستهٔ زمین</span></a>';
+$('layer').querySelector('ul').innerHTML = BANDS.map(b => `<li><a href="#${b.id}"><b>${b.name}</b> ${b.depth}</a></li>`).join('') + '<li><a href="#core"><b>هستهٔ زمین</b></a></li>';
+$('layer').onclick = e => { if (e.target.closest('a')) $('layer').open = false; };
+/* دکمهٔ آغاز: قصهٔ نیمه‌کاره را از همان فصل ادامه می‌دهد؛ اگر تمام شده، سفر ندیدهٔ بعدی را پیشنهاد می‌کند */
+let resume = false, madeN = -1;
 function marks() {
-  const n = store.get().filter(id => LIVE.some(l => l.id === id)).length;
-  $('tally').textContent = n ? `${fa(n)} قصه از ${fa(LIVE.length)}` : ''; stages.forEach(st => pick(st, st.i, true));
-  const last = LIVE.find(l => l.id === memo('zir-last')); if (last) { $('begin').textContent = 'ادامهٔ قصه: ' + last.name; $('begin').href = '#' + last.id; }
-  shelves(store.get().filter(i => i.startsWith('make-')));
-  $('progress').textContent = n ? `تا حالا ${fa(n)} سفر از ${fa(LIVE.length)} سفر سه‌بعدی را کامل کرده‌ای.` : `${fa(LIVE.length)} سفر سه‌بعدی اینجاست. هر کدام را که خواستی، هر وقت که خواستی.`;
+  const got = new Set(seen.list()), n = LIVE.filter(l => got.has(l.id)).length, last = LIVE.find(l => l.id === memo('zir-last')), i = LIVE.indexOf(last);
+  const half = last && !got.has(last.id), next = half ? last : last && [...LIVE.slice(i + 1), ...LIVE.slice(0, i)].find(l => !got.has(l.id));
+  $('tally').textContent = got.size ? fa(got.size) : ''; $('book2').setAttribute('aria-label', got.size ? `دفتر سفر، ${fa(got.size)} تمبر` : 'دفتر سفر'); stages.forEach(st => pick(st, st.i, true));
+  if (last) { $('begin').textContent = half ? 'ادامهٔ قصه: ' + last.name : next ? 'سفر بعدی: ' + next.name : 'دفتر سفرت را ببین'; $('begin').href = '#' + (next?.id || 'book'); }
+  document.querySelectorAll('.bub').forEach(e => e.classList.toggle('been', got.has(e.dataset.id))); map?.seen(got);
+  const made = store.get().filter(k => k.startsWith('make-')); if (made.length !== madeN) { madeN = made.length; shelves(made); }
+  $('progress').textContent = got.size ? `تا حالا ${fa(got.size)} پدیده از ${fa(TOTAL)} پدیده را دیده‌ای و ${fa(n)} سفر از ${fa(LIVE.length)} سفر سه‌بعدی را رفته‌ای.` : `${fa(LIVE.length)} سفر سه‌بعدی اینجاست. هر کدام را که خواستی، هر وقت که خواستی.`;
 }
 
 /* ---------- فهرست و جست‌وجو ---------- */
-const norm = s => s.replace(/[\u200c\s]/g, '').replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/آ/g, 'ا').replace(/ط/g, 'ت').replace(/ٔ/g, '');
+const SHOWN = [...LIVE.map(l => ({ ...l, text: l.hook, d3: 1 })), ...ITEMS], tile = i => `<li><a href="#${i.id}"${i.d3 ? ' class="is3d"' : ''}><img src="${i.d3 ? 'thumbs' : 'cards'}/${i.id}.webp" alt="" loading="lazy">${i.name}${seen.now.has(i.id) ? '<i>دیده‌ای</i>' : ''}</a></li>`;
 function find() {
-  const q = norm($('q').value);
-  $('found').innerHTML = BANDS.map(b => {
-    const li = [...b.live.map(([id, name]) => [id, name, `<img src="thumbs/${id}.webp" alt="" loading="lazy">`, 1]), ...b.items.map(([id, name]) => [id, name, picture(id)])].filter(i => !q || norm(i[1]).includes(q));
-    return li.length ? `<section class="${b.id}"><h3>${b.name}</h3><ul>${li.map(([id, name, pic, d]) => `<li><a href="#${id}"${d ? ' class="is3d"' : ''}>${pic}${name}</a></li>`).join('')}</ul></section>` : '';
-  }).join('') + (li => li.length ? `<section class="workshop"><h3>کاردستی</h3><ul>${li.map(m => `<li><a href="#${m.id}" class="is3d"><img src="${thumb(m)}" alt="" loading="lazy">${m.name}</a></li>`).join('')}</ul></section>` : '')(MAKES.filter(m => !q || norm(m.name).includes(q))) || '<p class="none">چیزی با این نام پیدا نشد. نام کوتاه‌تری بنویس، مثل «باران».</p>';
+  const q = norm($('q').value), hits = (l, f) => q ? l.map(i => [f(i), i]).filter(h => h[0]).sort((a, b) => b[0] - a[0]).map(h => h[1]) : l; seen.now = new Set(seen.list());
+  const got = hits(SHOWN, i => rank(q, i.id, i.name, i.text)), top = q ? Math.max(0, ...got.map(i => rank(q, i.id, i.name))) : 0, crafts = hits(MAKES, m => rank(q, '', m.name));
+  const bands = BANDS.map(b => [b, got.filter(i => i.band === b)]).filter(x => x[1].length); if (top > 1) bands.sort((x, y) => rank(q, y[1][0].id, y[1][0].name) - rank(q, x[1][0].id, x[1][0].name));
+  const near = got.length || crafts.length ? [] : SHOWN.map(i => [like(q, i.id, i.name), i]).sort((a, b) => b[0] - a[0]).slice(0, 6).filter(x => x[0] > .24).map(x => x[1]), sug = near.length ? near : ['lightning', 'dinosaurs', 'volcano', 'rainbow', 'coral-reef', 'snowflake'].map(id => SHOWN.find(i => i.id === id));
+  $('found').innerHTML = bands.map(([b, l]) => `<section class="${b.id}"><h3>${b.name}</h3><ul>${l.map(tile).join('')}</ul></section>`).join('') + (crafts.length ? `<section class="workshop"><h3>کاردستی</h3><ul>${crafts.map(m => `<li><a href="#${m.id}" class="is3d"><img src="${thumb(m)}" alt="" loading="lazy">${m.name}</a></li>`).join('')}</ul></section>` : '')
+    || `<p class="none">${near.length ? 'این را پیدا نکردم. شاید یکی از این‌ها را می‌خواستی:' : 'این را پیدا نکردم. یکی از این‌ها را ببین:'}</p><ul class="maybe">${sug.map(i => `<li><a href="#${i.id}"><img src="${i.d3 ? 'thumbs' : 'cards'}/${i.id}.webp" alt=""><b>${i.name}</b></a></li>`).join('')}</ul>`;
+  $('foundN').textContent = q ? got.length + crafts.length ? `${fa(got.length + crafts.length)} چیز پیدا شد` : 'چیزی پیدا نشد' : '';
 }
 const openFind = () => { $('q').value = ''; find(); $('finder').showModal(); $('q').focus(); };
-$('openFind').onclick = openFind; $('q').oninput = find; $('findClose').onclick = () => $('finder').close();
+$('openFind').onclick = openFind; $('mapAsList').onclick = () => { const on = map.list(); $('mapAsList').setAttribute('aria-pressed', on); $('mapAsList').textContent = on ? 'به شکل نقشه' : 'به شکل فهرست'; }; $('q').oninput = find; $('findClose').onclick = () => $('finder').close();
 $('found').onclick = e => { if (e.target.closest('a')) $('finder').close(); };
 $('random').onclick = () => { const all = [...LIVE, ...ITEMS]; location.hash = all[Math.floor(Math.random() * all.length)].id; };
 
 /* ---------- خواندن متن با صدای فارسی دستگاه، اگر وجود داشته باشد ---------- */
-let voice = null; const findVoice = () => { voice = self.speechSynthesis?.getVoices().find(v => /^fa/i.test(v.lang)) || null; document.querySelectorAll('.say').forEach(b => { b.hidden = !voice; }); };
+let voice = null; const findVoice = () => { voice = self.speechSynthesis?.getVoices().find(v => /^fa/i.test(v.lang)) || null; document.querySelectorAll('.say').forEach(b => { b.hidden = !voice; }); $('noVoice').hidden = !!voice; };
 findVoice(); self.speechSynthesis?.addEventListener?.('voiceschanged', findVoice);
 const say = t => { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.voice = voice; u.lang = voice.lang; u.rate = .92; speechSynthesis.speak(u); };
 const hush = () => self.speechSynthesis?.cancel();
 
 /* ---------- کارت پدیده ---------- */
-let cur = null; const quiet = h => { history.replaceState(null, '', '#' + h); };
+let cur = null; const quiet = h => { history.replaceState(history.state, '', '#' + h); };
+/* هر جا که از داخل سایت باز شود، عمقش را یادداشت می‌کند تا دکمهٔ بستن به همان جای قبلی برگردد */
+const depth = () => history.state?.d || 0, note = d => { if (history.state?.d === undefined) history.replaceState({ d }, '', location.href); };
 let film = null, filmP = null; // پخش‌کنندهٔ انیمیشن فقط وقتی اولین کارت باز شود بار می‌شود
 const roll = i => { if (!world) return; (filmP ||= import('./film/index.js').then(m => { film = m.makeFilm($('cardArt')); })).then(() => { if ($('card').open && cur === i) film?.open(i.id, i.band.id); }).catch(e => { filmP = null; console.warn(e); }); };
-function openCard(i) { cur = i; film?.close(); $('card').className = i.band.id; $('cardArt').innerHTML = picture(i.id, i.name).replace('lazy', 'eager'); $('cardName').textContent = i.name; $('cardText').textContent = i.text; $('cardKin').innerHTML = kinList(i.id); $('card').querySelector('.card-copy').scrollTop = 0; if (!$('card').open) $('card').showModal(); roll(i); }
+function openCard(i) { cur = i; seen.add(i.id); marks(); film?.close(); $('card').className = i.band.id; $('cardArt').innerHTML = picture(i.id, i.name).replace('lazy', 'eager'); $('cardName').textContent = i.name; $('cardText').textContent = i.text; $('cardKin').innerHTML = kinList(i.id); $('card').querySelector('.card-copy').scrollTop = 0; if (!$('card').open) $('card').showModal(); opened = true; roll(i); }
 const turn = d => { hush(); const n = ITEMS[(ITEMS.indexOf(cur) + d + ITEMS.length) % ITEMS.length]; quiet(n.id); openCard(n); };
-$('cardNext').onclick = () => turn(1); $('cardPrev').onclick = () => turn(-1); $('cardSay').onclick = () => say(cur.name + '. ' + cur.text); $('cardClose').onclick = () => $('card').close();
-$('card').addEventListener('click', e => { if (e.target === $('card')) $('card').close(); });
-$('card').addEventListener('close', () => { hush(); film?.close(); if (ITEMS.some(i => '#' + i.id === location.hash)) quiet($('map').hidden ? cur.band.id : 'map'); });
+$('cardNext').onclick = () => turn(1); $('cardPrev').onclick = () => turn(-1); $('cardSay').onclick = () => say(cur.name + '. ' + cur.text); const shutCard = () => { if ($('card').open) $('card').close(); closed(); }; $('cardClose').onclick = () => shutCard();
+$('card').addEventListener('click', e => { if (e.target === $('card')) shutCard(); });
+let opened = false; $('card').addEventListener('close', () => closed()); // هم با دکمه، هم با کلید Escape
+function closed() { if (!opened) return; opened = false; hush(); film?.close(); marks(); if (!$('book').hidden) openBook(); if (!ITEMS.some(i => '#' + i.id === location.hash)) return; const d = depth() - (P ? P.depth : 0); if (depth() && d > 0) { closing = true; history.go(-d); } else quiet(P ? P.id : !$('map').hidden ? 'map' : !$('book').hidden ? 'book' : cur.band.id); }
 
 /* ---------- صحنه‌ها: یکی روی بوم، چندتا آماده در حافظه ---------- */
 const world = makeWorld($('world')); if (!world) B.classList.add('nogl');
@@ -134,12 +146,15 @@ const far = () => { const a = phone() ? innerWidth / innerHeight : innerWidth * 
 const NAMES = Object.fromEntries([...LIVE, ...ITEMS].map(i => [i.id, i])), pic = id => LIVE.some(l => l.id === id) ? `thumbs/${id}.webp` : `cards/${id}.webp`;
 const words = t => t.split(' ').length, MODES = { story: ['قصه', 'ساخت'], lab: ['آزمایشگاه', 'نقشه'], know: ['بیشتر بدان', 'چرا؟'] };
 const kinList = id => kin(id).map(([k, t]) => `<li><a href="#${k}"><img src="${pic(k)}" alt="" loading="lazy" width="72" height="72"><span><b>${NAMES[k].name}</b>${t}</span></a></li>`).join('');
-async function play(info) {
-  hush(); const fresh = !B.classList.contains('playing'); B.classList.add('playing'); $('home').inert = $('top').inert = $('room').inert = $('map').inert = true; tw = null; setAuto(false);
+let opener = null; const shut = v => { for (const n of ['home', 'top', 'room', 'map', 'book', 'gauge', 'layer']) $(n).inert = v; };
+const pages = new Map(); // صفحه‌ای که هر سفر در آن رها شده؛ برای دکمهٔ برگشت مرورگر
+const turnTo = p => { if (!p) return false; const c = P.info.craft; if (p.page === 'step') go(p.step, true); else if (p.page === 'lab') lab(); else if (p.page === 'know') know(); else if (p.page === 'end') finish(); else if (p.page === 'quiz') quiz(); else if (c && p.page === 'kit') kit(); else return false; P.was = p.was; return true; };
+async function play(info, back) {
+  hush(); const fresh = !B.classList.contains('playing'); B.classList.add('playing'); shut(true); if (fresh) opener = document.activeElement; tw = null; setAuto(false);
   const box = $('player'); box.className = info.band.id; box.hidden = false; $('sceneName').textContent = info.name; $('labels').innerHTML = $('copy').innerHTML = $('dots').innerHTML = ''; document.querySelector('.fail')?.remove();
   const st = stages.find(s => s.band === info.band), i = st?.band.live.findIndex(l => l[0] === info.id); if (st && st.i !== i) pick(st, i, true);
-  P = { id: info.id, info, pins: [] }; const want = P, k = await fetchScene(info.id); if (P !== want) return;
-  k.info = info; P = k; k.page = 'cover'; k.pins = []; k.s.ex = 0; const { def } = k, craft = info.craft; audio.live = true; if (!craft) memo('zir-last', info.id); marks(); if (memo('zir-sound') !== 'off') hum.wake(); showSound();
+  P = { id: info.id, info, pins: [], depth: depth() }; const want = P, k = await fetchScene(info.id); if (P !== want) return;
+  k.info = info; P = k; k.page = 'cover'; k.depth = depth(); k.was = undefined; k.pins = []; k.s.ex = 0; const { def } = k, craft = info.craft; audio.live = true; if (!craft) memo('zir-last', info.id); marks(); if (memo('zir-sound') !== 'off') hum.wake(); showSound();
   if (!world) box.insertAdjacentHTML('beforeend', '<p class="fail">این دستگاه نمی‌تواند تصویر سه‌بعدی بسازد. متن سفر را بخوان یا با مرورگر دیگری امتحان کن.</p>');
   $('sliderBox').hidden = !def.range; $('action').hidden = !def.action || def.action.only !== undefined; $('inset').hidden = !def.inset;
   if (def.range) { const r = def.range; slider.min = r.min; slider.max = r.max; slider.step = r.step || 1; $('sliderBox').querySelector('label').textContent = r.label; const [a, b] = $('sliderBox').querySelectorAll('.ends span'); a.textContent = r.low; b.textContent = r.high; }
@@ -148,10 +163,14 @@ async function play(info) {
   $('dots').querySelectorAll('button').forEach((b, n) => { b.lastChild.textContent = def.steps[n].t; b.onclick = () => go(n); });
   $('hint').textContent = def.hint || 'ماکت را بگیر و بچرخان؛ روی نقطه‌ها بزن'; $('hint').style.opacity = 1; setTimeout(() => { $('hint').style.opacity = 0; }, 6000);
   if (ctl) { ctl.enabled = true; world.gl.domElement.style.touchAction = 'none'; }
-  cover(!fresh);
+  const from = resume && !craft && place.get(info.id); resume = false;
+  if (!(back && turnTo(pages.get(info.id)))) { if (from) { go(from); setAuto(true); } else cover(!fresh); }
+  if (document.activeElement === B || !document.activeElement) heading();
 }
+/* صفحه‌خوان و صفحه‌کلید از عنوان صفحهٔ تازه شروع می‌کنند */
+const heading = (box = $('copy')) => { const h = box.querySelector('h1,h2,.told'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } };
 const PAGES = ['cover', 'kit', 'step', 'lab', 'quiz', 'know', 'plan', 'end'];
-const paint = page => { P.page = page; pinOn = -1; P.s.ex = page === 'plan' ? 1 : 0; const c = $('player').classList; for (const n of PAGES) c.toggle(n, n === page); setPins([]); $('copy').scrollTop = 0; const m = page === 'lab' || page === 'quiz' || page === 'plan' ? 'lab' : page === 'know' || (page === 'end' && P.info.craft) ? 'know' : 'story'; $('modes').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m)); if (page !== 'step') setAuto(false); };
+const paint = page => { P.page = page; pinOn = -1; P.s.ex = page === 'plan' ? 1 : 0; const c = $('player').classList; for (const n of PAGES) c.toggle(n, n === page); setPins([]); $('copy').scrollTop = 0; const m = page === 'lab' || page === 'quiz' || page === 'plan' ? 'lab' : page === 'know' || (page === 'end' && P.info.craft) ? 'know' : 'story'; $('modes').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m)); if (page !== 'step') setAuto(false); if ($('copy').contains(document.activeElement)) queueMicrotask(() => heading()); };
 function fly(st, k, cut) { const look = new THREE.Vector3(...st.look), pos = new THREE.Vector3(...st.cam).sub(look).multiplyScalar(far() * k).add(look); glide(pos, look, cut); }
 function glide(pos, look, cut) { free = false; tw = { p0: cam.position.clone(), l0: ctl.target.clone(), p1: pos, l1: look, u: 0 }; if (cut) { tw.p0 = pos.clone().sub(look).multiplyScalar(1.35).add(look); tw.l0 = look.clone(); } if (calm) tw.u = 1; }
 function voiceBtn(text) { const b = document.createElement('button'); b.className = 'say'; b.type = 'button'; b.textContent = 'برایم بخوان'; b.hidden = !voice; b.onclick = () => say(text); $('copy').append(b); }
@@ -175,7 +194,7 @@ function cover(cut) {
   const c = P.info.craft, { s, def } = P, st = def.steps[c ? def.last : 0], D = DEEP[P.id]; hush(); s.dim = 0; paint('cover');
   if (c) { s.step = def.last; s.time = 60; } else { s.step = 0; s.time = 0; P.target = st.val ?? null; } if (world) fly(st, 1.14, cut);
   $('copy').innerHTML = '<h2></h2><p class="fact"></p><p class="told"></p>'; const [h, f, p] = $('copy').children; h.textContent = P.info.name; f.textContent = c ? about(c) : `${fa(def.steps.length)} فصل${D?.do ? `، ${fa(D.do.length)} مأموریت` : ''}`; const t = told()[0]; tell(p, t, .5); voiceBtn(t);
-  c ? nav('چه لازم داریم؟', false, c.lv === 5 ? 'نقشه را ببین' : '') : nav('پخش کن', false, 'خودم ورق می‌زنم');
+  const at = c ? 0 : place.get(P.id); c ? nav('چه لازم داریم؟', false, c.lv === 5 ? 'نقشه را ببین' : '') : at ? nav(`ادامه از فصل ${fa(at + 1)}`, false, 'از اول پخش کن') : nav('پخش کن', false, 'خودم ورق می‌زنم');
 }
 /* وسایل لازم؛ کودک هر کدام را که پیدا کرد علامت می‌زند */
 function kit() {
@@ -190,16 +209,20 @@ function plan() {
   setPins(def.parts.map(p => ({ name: p.name, at: v => p.at(v) }))); nav('ساختن را شروع کن');
 }
 /* آزمایشگاه: لغزنده دست کودک است، مأموریت دارد و نقطه روی نمودار راه می‌رود */
+const startOf = (D, r) => { // جایی از لغزنده که هیچ مأموریتی در آن انجام‌شده نیست و از همه‌شان دور است
+  const N = 60, at = i => r.min + (r.max - r.min) * i / N, hit = (v, n) => D.do.some(j => j[1](v, {}, n, { max: v })), n = Array.from({ length: N + 1 }, (_, i) => i).every(i => hit(at(i), 1)) ? 0 : 1, bad = Array.from({ length: N + 1 }, (_, i) => i).filter(i => hit(at(i), n));
+  let best = N / 2, top = -1; for (let i = 0; i <= N; i++) { const s = Math.min(N * .16, ...bad.map(b => Math.abs(b - i))) - Math.abs(i - N / 2) * .02; if (s > top) { top = s; best = i; } } const q = r.step || 1; return +(Math.round(at(best) / q) * q).toFixed(3);
+};
 function lab() {
-  const D = DEEP[P.id], { s, def } = P; hush(); s.step = D.lab; s.time = 0; s.dim = 0; paint('lab'); P.target = null; if (def.range && def.steps[D.lab].val !== undefined) P.target = def.steps[D.lab].val; if (world) fly(def.steps[D.lab], 1.05);
+  const D = DEEP[P.id], { s, def } = P; hush(); s.step = D.lab; s.time = 0; s.dim = 0; paint('lab'); P.target = def.range ? startOf(D, def.range) : null; if (world) fly(def.steps[D.lab], 1.05);
   P.n = 0; P.job = 0; P.hold = 0; P.trace = { max: -1e9 }; if (def.action) $('action').hidden = def.action.only !== undefined && def.action.only !== D.lab;
   $('copy').innerHTML = `<h2>حالا نوبت توست</h2><ol class="jobs">${D.do.map(() => '<li><b></b><p></p></li>').join('')}</ol>${D.graph ? '<figure class="graph"><figcaption></figcaption><svg viewBox="0 0 320 132" role="img"><path class="area"/><path class="curve"/><line y1="0" y2="112"/><circle r="8"/></svg><span></span><span></span></figure>' : ''}`;
   $('copy').querySelectorAll('.jobs li').forEach((li, i) => { li.firstChild.textContent = D.do[i][0]; li.classList.toggle('now', !i); });
   if (D.graph) { const [t, f, lo, hi] = D.graph, r = def.range, F = $('copy').querySelector('.graph'), at = i => { const v = r.min + (r.max - r.min) * i / 80; return `${(320 - i * 4).toFixed(1)} ${(110 - clamp(f(v)) * 98).toFixed(1)}`; }, d = 'M' + Array.from({ length: 81 }, (_, i) => at(i)).join('L'); F.querySelector('.curve').setAttribute('d', d); F.querySelector('.area').setAttribute('d', d + 'L0 112L320 112Z'); F.querySelector('figcaption').textContent = t; F.querySelector('svg').setAttribute('aria-label', `${t} نسبت به ${r.label}، شکل تقریبی`); const [a, b] = F.querySelectorAll('span'); a.textContent = hi; b.textContent = lo; }
-  setPins(stepPins(D.lab)); nav('یک سؤال کوچک');
+  setPins(stepPins(D.lab)); nav('یک سؤال کوچک'); $('sliderBox').classList.remove('nudge'); void $('sliderBox').offsetWidth; $('sliderBox').classList.add('nudge');
 }
 function labTick(dt) {
-  const D = DEEP[P.id], { s, def } = P, g = $('copy').querySelector('.graph'); P.trace.max = Math.max(P.trace.max, s.val);
+  const D = DEEP[P.id], { s, def } = P, g = $('copy').querySelector('.graph'); if (P.target === null) P.trace.max = Math.max(P.trace.max, s.val);
   if (g) { const r = def.range, x = 320 - (s.val - r.min) / (r.max - r.min) * 320, y = 110 - clamp(D.graph[1](s.val)) * 98, c = g.querySelector('circle'), l = g.querySelector('line'); c.setAttribute('cx', x); c.setAttribute('cy', y); l.setAttribute('x1', x); l.setAttribute('x2', x); }
   const j = D.do[P.job]; if (!j || P.target !== null) return; P.hold = j[1](s.val, s, P.n, P.trace) ? P.hold + dt : 0; if (P.hold < .55) return;
   const li = $('copy').querySelectorAll('.jobs li'), e = li[P.job]; e.className = 'done'; e.lastChild.textContent = j[2]; P.job++; P.hold = 0; P.n = 0; P.trace.max = s.val; li[P.job]?.classList.add('now'); nam?.poke(); const up = P.job; [0, 2, 4].forEach((k, i) => setTimeout(() => hum.bell(k + up), i * 150)); if (P.job === D.do.length) { nam?.cheer(); store.add('lab-' + P.id); }
@@ -212,9 +235,9 @@ function know() {
 }
 /* صفحهٔ پایان: قصه بسته می‌شود و راه سفر بعدی را نشان می‌دهد */
 function finish() {
-  paint('end'); hush(); const c = P.info.craft, last = P.def.steps.length - 1, st = P.def.steps[last]; if (world) fly(st, 1.2); $('copy').innerHTML = '<p class="told big"></p>'; tell($('copy').firstChild, told()[1], .3); voiceBtn(told()[1]);
+  if (!P.info.craft) { seen.add(P.id); place.set(P.id, 0); marks(); } paint('end'); hush(); const c = P.info.craft, last = P.def.steps.length - 1, st = P.def.steps[last]; if (world) fly(st, 1.2); $('copy').innerHTML = '<p class="told big"></p>'; tell($('copy').firstChild, told()[1], .3); voiceBtn(told()[1]);
   if (c) return finishMake(c); const kn = makeFor(P.id)[0]; if (kn) $('copy').insertAdjacentHTML('beforeend', `<a class="kin" href="#${kn.id}"><img src="${thumb(kn)}" alt=""><span>خودت بسازش:<b>${kn.name}</b></span></a>`);
-  const n = LIVE[LIVE.findIndex(l => l.id === P.id) + 1]; P.next = !n ? 'core' : n.band === P.info.band ? n.id : n.band.id; nav(!n ? 'پایان قصه' : n.band === P.info.band ? 'بعدی: ' + n.name : 'بریم به ' + n.band.name, true, 'کمی تماشا کنیم'); nam?.cheer(); hum.bell(5);
+  const n = LIVE[LIVE.findIndex(l => l.id === P.id) + 1]; P.next = !n ? 'core' : n.band === P.info.band ? n.id : n.band.id; nav(!n ? 'پایان قصه' : n.band === P.info.band ? 'بعدی: ' + n.name : 'بریم به ' + n.band.name, true, 'کمی تماشا کنیم'); $('copy').insertAdjacentHTML('beforeend', `<a class="kin stampin" href="#book"><img src="${pic(P.id)}" alt=""><span>تمبر این سفر رفت توی:<b>دفتر سفرت</b></span></a>`); nam?.cheer(); hum.bell(5);
 }
 function finishMake(c) {
   P.s.step = P.def.last; P.s.time = 60; const see = NAMES[c.see], i = MAKES.findIndex(m => m.id === P.id), n = MAKES[(i + 1) % MAKES.length], done = store.get().includes(P.id);
@@ -223,6 +246,7 @@ function finishMake(c) {
   P.next = n.id; nav('بعدی: ' + n.name, true, 'کمی تماشا کنیم'); hum.bell(5);
 }
 function go(i, cut) {
+  if (!P.info.craft) place.set(P.id, i);
   const { def, s } = P, st = def.steps[i], c = P.info.craft, was = auto; hush(); s.step = i; s.time = 0; s.dim = 0; paint('step'); auto = was; playT = 0; P.target = st.val ?? null; if (world) fly(st, 1, cut);
   P.dur = Math.max(c ? def.ends[i] + 3.5 : 0, words(st.t + ' ' + st.d) * .4 + 4);
   $('copy').innerHTML = '<p class="fact"></p><h2></h2><p></p><button class="say" type="button">برایم بخوان</button>'; const [f, h, p, b] = $('copy').children; f.textContent = `${c ? 'گام' : 'فصل'} ${fa(i + 1)} از ${fa(def.steps.length)}`; h.textContent = st.t; p.textContent = st.d; b.hidden = !voice; b.onclick = () => say(st.t + '. ' + st.d); if (auto && voice && audio.on) say(st.d);
@@ -236,18 +260,18 @@ function quiz() {
   order.forEach(i => { const b = document.createElement('button'); b.type = 'button'; b.textContent = q.a[i]; b.onclick = () => { if (i) { b.className = 'no'; tone(330, 294, .5, .05); why.textContent = 'این یکی نه. عجله‌ای نیست، دوباره نگاه کن.'; } else { b.className = 'ok'; [523, 659, 784].forEach((f, k) => setTimeout(() => tone(f, f * 1.002, .9, .07), k * 170)); nam?.poke(); why.textContent = 'آفرین! ' + q.why; store.add(P.id); marks(); box.querySelectorAll('button').forEach(x => { x.disabled = true; }); } why.scrollIntoView({ block: 'nearest' }); }; box.append(b); });
 }
 $('modes').onclick = e => { const m = e.target.closest('button')?.dataset.mode; if (!m || !P?.def) return; const c = P.info.craft; hum.bell(1); if (m === 'story') P.page === 'cover' ? 0 : c ? kit() : go(P.was ?? 0); else { if (P.page === 'step') P.was = P.s.step; m === 'lab' ? c ? plan() : lab() : c ? finish() : know(); } };
-$('next').onclick = () => { if (!P?.def) return; const c = P.info.craft, n = P.def.steps.length - 1; switch (P.page) { case 'end': location.hash = P.next; break; case 'quiz': finish(); break; case 'lab': quiz(); break; case 'plan': kit(); break; case 'know': go(P.was ?? 0); break; case 'cover': if (c) kit(); else { go(0); setAuto(true); if (voice && audio.on) say(P.def.steps[0].d); } break; case 'kit': go(0); break; default: P.s.step < n ? go(P.s.step + 1) : c ? finish() : lab(); } };
+$('next').onclick = () => { if (!P?.def) return; const c = P.info.craft, n = P.def.steps.length - 1; switch (P.page) { case 'end': location.hash = P.next; break; case 'quiz': finish(); break; case 'lab': quiz(); break; case 'plan': kit(); break; case 'know': go(P.was ?? 0); break; case 'cover': if (c) kit(); else { const at = place.get(P.id); go(at); setAuto(true); if (voice && audio.on) say(P.def.steps[at].d); } break; case 'kit': go(0); break; default: P.s.step < n ? go(P.s.step + 1) : c ? finish() : lab(); } };
 $('prev').onclick = () => { if (!P?.def) return; const c = P.info.craft, n = P.def.steps.length - 1; switch (P.page) { case 'cover': break; case 'end': c ? go(n) : quiz(); break; case 'plan': case 'kit': cover(); break; case 'know': go(P.was ?? 0); break; case 'quiz': lab(); break; case 'lab': go(n); break; default: P.s.step ? go(P.s.step - 1) : c ? kit() : cover(); } };
-$('more').onclick = () => { if (P?.page !== 'cover') watch(true); else if (P.info.craft) plan(); else go(0); };
+$('more').onclick = () => { if (P?.page !== 'cover') watch(true); else if (P.info.craft) plan(); else { const at = place.get(P.id); go(0); if (at) setAuto(true); } };
 $('action').onclick = () => { P.target = null; P.n = (P.n || 0) + 1; setAuto(false); P.def.action.run(P.s); };
 slider.addEventListener('input', () => { P.target = null; setAuto(false); P.s.val = +slider.value; });
 $('close').onclick = e => { e.preventDefault(); if (P) leave(); };
-const leave = () => { history.pushState(null, '', '#' + P.info.band.id); route(); };
+const leave = () => { if (depth()) history.go(-depth()); else { history.pushState({ d: 0 }, '', '#' + P.info.band.id); route(); } };
 /* صدا: پیش از نخستین لمس خاموش است، بعد نرم بالا می‌آید و انتخاب کاربر می‌ماند */
 const showSound = () => ['sound', 'sound2'].forEach(i => { $(i).setAttribute('aria-pressed', hum.playing); });
 $('sound').onclick = $('sound2').onclick = () => { if (!hum.awake) { audio.on = true; hum.wake(); } else { audio.on = !audio.on; hum.sync(); } memo('zir-sound', audio.on ? 'on' : 'off'); showSound(); };
 if (memo('zir-sound') === 'off') audio.on = false; showSound();
-$('begin').addEventListener('click', () => { if (memo('zir-sound') !== 'off') hum.wake(); showSound(); });
+$('begin').addEventListener('click', () => { resume = true; if (memo('zir-sound') !== 'off') hum.wake(); showSound(); });
 /* فقط تماشا: همهٔ نوشته‌ها کنار می‌روند و دوربین آهسته دور ماکت می‌گردد */
 const watching = () => $('player').classList.contains('watching');
 function watch(v) { $('player').classList.toggle('watching', v); $('watch').setAttribute('aria-pressed', v); $('watch').setAttribute('aria-label', v ? 'برگشت به قصه' : 'فقط تماشا'); $('panel').inert = $('dock').inert = v; if (ctl) { ctl.autoRotate = v && !calm; ctl.autoRotateSpeed = .55; } }
@@ -258,7 +282,8 @@ addEventListener('keydown', e => {
   if (P) { if (e.key === ' ' && !e.target.closest('button,a,input')) { e.preventDefault(); $('play').click(); } else if (e.key === 'ArrowLeft') $('next').click(); else if (e.key === 'ArrowRight') $('prev').click(); else if (e.key === 'Escape') watching() ? watch(false) : leave(); }
   else if (e.key === '/') { e.preventDefault(); openFind(); } else if (/^Arrow(Left|Right)$/.test(e.key) && zone?.band) pick(zone, zone.i + (e.key === 'ArrowLeft' ? 1 : -1));
 });
-function stop() { if (!P) return; hush(); watch(false); audio.live = false; P = null; tw = null; $('labels').innerHTML = ''; $('player').hidden = true; $('home').inert = $('top').inert = $('room').inert = $('map').inert = false; setAuto(false); B.classList.remove('playing'); if (ctl) { ctl.enabled = false; world.gl.domElement.style.touchAction = 'pan-y'; } if (on && !VIEW[on.id]) { world.scene.remove(on.def.g); on = null; vis = 0; } else if (on) { const st = on.def.steps[VIEW[on.id][0]]; on.s.step = VIEW[on.id][0]; on.s.time = 0; on.target = st.val ?? null; } }
+const keep = () => { if (P?.def) pages.set(P.id, { page: P.page, step: P.s.step, was: P.was }); };
+function stop() { if (!P) return; keep(); hush(); watch(false); audio.live = false; P = null; tw = null; $('labels').innerHTML = ''; $('player').hidden = true; shut(false); setAuto(false); B.classList.remove('playing'); if (ctl) { ctl.enabled = false; world.gl.domElement.style.touchAction = 'pan-y'; } if (on && !VIEW[on.id]) { world.scene.remove(on.def.g); on = null; vis = 0; } else if (on) { const st = on.def.steps[VIEW[on.id][0]]; on.s.step = VIEW[on.id][0]; on.s.time = 0; on.target = st.val ?? null; } }
 
 /* لمس اجسام داخل صحنه */
 const ray = new THREE.Raycaster(), pt = new THREE.Vector2(); let down = null, digging = false;
@@ -284,10 +309,10 @@ function frame(now) {
   let at = 0; tops.forEach((y, i) => { if (y < H * .5) at = i; });
   const total = document.documentElement.scrollHeight - H; let g = 0; for (let i = 0; i < secs.length; i++) { const a = tops[i], b = tops[i + 1] ?? a + total; if (a <= H * .5) g = i + clamp((H * .5 - a) / (b - a)); }
   $('gauge').firstChild.style.top = clamp(g / BANDS.length) * 100 + '%'; B.classList.toggle('past-hero', scrollY > H * .6);
-  const id = secs[at].id; if (accent !== id) { accent = id; $('gauge').className = 'gauge ' + id; }
-  const room = !$('room').hidden, charted = !$('map').hidden, here = P ? P.info.band.tone || P.info.band.id : room ? WORKSHOP.tone : id; hum.at(here);
-  if (nam) { let sp = null; if (P) sp = watching() ? null : $('namSpot').getBoundingClientRect(); else if (charted) sp = null; else if (room) sp = $('roomSpot').getBoundingClientRect(); else { let d = 1e9; for (const e of spots) { const r = e.getBoundingClientRect(), q = Math.abs(r.top + r.height / 2 - H * .42); if (q < d) { d = q; sp = r; } } } nam.frame(dt, sp, here, (mt.x + 1) / 2 * W, (1 - mt.y) / 2 * H); }
-  if (!world || film?.busy || ((room || charted) && !P)) return; const sm = P?.info.craft ? MOODS.indexOf(P.page === 'plan' ? 'plan' : 'studio') : Math.max(0, BANDS.findIndex(b => b.id === here)); world.mood(sm);
+  const id = secs[at].id; if (accent !== id) { accent = id; $('gauge').className = 'gauge ' + id; $('gauge').querySelectorAll('a').forEach((a, k) => a.toggleAttribute('aria-current', k === at)); $('layer').className = id; $('layer').querySelector('summary b').textContent = at < BANDS.length ? BANDS[at].name : 'هستهٔ زمین'; $('layer').open = false; }
+  const room = !$('room').hidden, booked = !$('book').hidden, charted = !$('map').hidden, here = P ? P.info.band.tone || P.info.band.id : room ? WORKSHOP.tone : id; hum.at(here);
+  if (nam) { let sp = null; if (P) sp = watching() ? null : $('namSpot').getBoundingClientRect(); else if (charted) sp = null; else if (booked) sp = $('bookSpot').getBoundingClientRect(); else if (room) sp = $('roomSpot').getBoundingClientRect(); else { let d = 1e9; for (const e of spots) { const r = e.getBoundingClientRect(), q = Math.abs(r.top + r.height / 2 - H * .42); if (q < d) { d = q; sp = r; } } } nam.frame(dt, sp, here, (mt.x + 1) / 2 * W, (1 - mt.y) / 2 * H); }
+  if (!world || film?.busy || ((room || charted || booked) && !P)) return; const sm = P?.info.craft ? MOODS.indexOf(P.page === 'plan' ? 'plan' : 'studio') : Math.max(0, BANDS.findIndex(b => b.id === here)); world.mood(sm);
   mouse.lerp(mt, 1 - Math.exp(-dt * 3)); const sky = world.sky; sky.uM.value.copy(calm ? v.set(0, 0, 0) : mouse);
   if (P) { sky.uA.value = sky.uB.value = sm; sky.uE.value = -2; if (P.def) runPlayer(dt, W, H); else { stageScene(P.id, dt); } }
   else {
@@ -334,20 +359,28 @@ function runPlayer(dt, W, H) {
 }
 
 /* ---------- مسیرها ---------- */
-const map = makeMap($('mapC'), $('mapInfo'), { calm, bell: k => hum.bell(k) }); $('map').querySelectorAll('[data-zoom]').forEach(b => { b.onclick = () => map.zoom(+b.dataset.zoom); });
+map = makeMap($('mapC'), $('mapInfo'), { calm, bell: k => hum.bell(k) }); $('map').querySelectorAll('[data-zoom]').forEach(b => { b.onclick = () => map.zoom(+b.dataset.zoom); });
 let booted = false; const stageOf = id => stages.find(s => s.band.id === id).el;
+let level = 0, closing = false; // عمق جایی که پیش از این بودیم
 function route() {
-  const id = decodeURIComponent(location.hash.slice(1)), live = LIVE.find(l => l.id === id), item = ITEMS.find(i => i.id === id), how = { behavior: 'instant' };
+  const id = decodeURIComponent(location.hash.slice(1)), live = LIVE.find(l => l.id === id), item = ITEMS.find(i => i.id === id), make = MAKES.find(m => m.id === id), how = { behavior: 'instant' }, card = $('card').open || closing; closing = false;
+  const back = history.state?.d !== undefined, base = ['', 'atlas', 'core', 'map', 'workshop', 'book', ...BANDS.map(b => b.id)].includes(id); note(!booted || base ? 0 : level + 1); level = depth();
   if ($('finder').open) $('finder').close();
-  const make = MAKES.find(m => m.id === id); $('room').hidden = !make && id !== 'workshop'; const mapOn = id === 'map' || (!!item && !$('map').hidden); if (mapOn === $('map').hidden) { $('map').hidden = !mapOn; mapOn ? map.open() : map.close(); } B.classList.toggle('in-room', !$('room').hidden || mapOn);
-  if (id === 'map') { if ($('card').open) $('card').close(); if (P) stop(); return; }
-  if (make) { if ($('card').open) $('card').close(); play(make); return; } if (id === 'workshop') { if ($('card').open) $('card').close(); if (P) stop(); return; }
-  if (live) { if ($('card').open) $('card').close(); stageOf(live.band.id).scrollIntoView(how); play(live); return; }
-  const was = !!P; if (P) { const b = P.info.band.id; stop(); if (id === b) { stageOf(b).scrollIntoView(how); return; } }
-  if (item) { if (!booted) $(item.band.id).scrollIntoView(how); openCard(item); return; } if ($('card').open) $('card').close();
-  const el = $(id); if (el?.matches('.band,.hero,.corezone')) el.scrollIntoView(booted && !was ? undefined : how);
+  if (item && P) { openCard(item); return; } // کارت روی همان سفر باز می‌شود
+  if ((live || make) && P?.id === id) { shutCard(); P.depth = depth(); return; }
+  const was = !!P, came = P?.info.band.id;
+  const show = (n, on) => { if ($(n).hidden !== on) return false; $(n).hidden = !on; return on; };
+  const under = n => !!item && !$(n).hidden; // زیر کارت، نقشه یا دفتر همان‌جا می‌ماند
+  const bookOn = id === 'book' || under('book'), mapOn = id === 'map' || under('map'), roomOn = !!make || id === 'workshop';
+  const fresh = [show('room', roomOn), show('book', bookOn), show('map', mapOn)]; if (fresh[2]) map.open(); else if (!mapOn) map.close(); B.classList.toggle('in-room', roomOn || mapOn || bookOn);
+  if (!item) shutCard(); if (make || live) { if (live) stageOf(live.band.id).scrollIntoView(how); keep(); play(make || live, back); return; }
+  if (P) stop(); if (id === 'book') openBook();
+  if (['map', 'workshop', 'book'].includes(id)) { if (was && opener?.isConnected) opener.focus({ preventScroll: true }); else if (booted && fresh.some(Boolean)) heading($({ workshop: 'room' }[id] || id)); return; }
+  if (item) { if (!booted) $(item.band.id).scrollIntoView(how); openCard(item); return; }
+  if (was && $(came)?.matches('.band')) { stageOf(came).scrollIntoView(how); (opener?.isConnected && opener.offsetParent && $(came).contains(opener) ? opener : stageOf(came).querySelector('.btn')).focus({ preventScroll: true }); return; }
+  const el = $(id); if (!card && el?.matches('.band,.hero,.corezone')) el.scrollIntoView(booted ? undefined : how);
 }
-wire(() => store.get().filter(i => i.startsWith('make-'))); marks(); addEventListener('hashchange', route); route(); booted = true; B.classList.remove('intro'); requestAnimationFrame(frame);
+wire(() => store.get().filter(i => i.startsWith('make-'))); wireBook(); marks(); addEventListener('hashchange', route); route(); booted = true; B.classList.remove('intro'); requestAnimationFrame(frame);
 
 /* برای آزمایش و ساخت تصویرهای کوچک: صحنه را بدون مکث جلو می‌برد */
 self.studio = {
@@ -364,5 +397,5 @@ self.studio = {
     ctl.target.copy(look); world.ox = world.oy = 0; world.size(w, h, 1); cam.lookAt(look); lights(k);
     world.sky.uA.value = world.sky.uB.value = m; world.sky.uE.value = -2; world.mood(m); world.depth.focus = cam.position.distanceTo(look); world.render(0); const url = world.gl.domElement.toDataURL('image/webp', .84); world.scene.remove(k.def.g); hide.forEach(o => { o.visible = true; }); world.size(); return url;
   },
-  lab: () => lab(), know: () => know(), plan: () => plan(), pin: i => openPin(i), DEEP, go: i => go(i), cover: () => cover(), quiz: () => quiz(), finish: () => finish(), watch: v => watch(v), hum, nam, map, get state() { return P; }, get on() { return on; }, stages, pick, world, VIEW, BANDS, MAKES, WORKSHOP,
+  lab: () => lab(), startOf, advice, know: () => know(), plan: () => plan(), pin: i => openPin(i), DEEP, go: i => go(i), cover: () => cover(), quiz: () => quiz(), finish: () => finish(), watch: v => watch(v), hum, nam, map, get state() { return P; }, get on() { return on; }, stages, pick, world, VIEW, BANDS, MAKES, WORKSHOP,
 };
