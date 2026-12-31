@@ -14,9 +14,9 @@ export function shelves(done) {
   $('ages').innerHTML = [[0, 'همهٔ سن‌ها'], ...LEVELS.map((l, i) => l && [i, l.age]).filter(Boolean)].map(([i, t]) => `<button type="button" data-lv="${i}" aria-pressed="${pick.lv === i}">${t}</button>`).join('');
   $('kinds').innerHTML = [['', 'همه چیز'], ...KINDS].map(([id, t]) => `<button type="button" data-kind="${id}" aria-pressed="${pick.kind === id}">${t}</button>`).join('');
   $('made').textContent = done.length ? `${fa(done.length)} تا را ساخته‌ای` : ''; $('count').textContent = `${fa(n)} کاردستی`;
-  $('shelves').innerHTML = LEVELS.map((l, i) => {
+  $('shelves').innerHTML = [5, 1, 2, 3, 4].map(i => { const l = LEVELS[i];
     const L = l && MAKES.filter(m => m.craft.lv === i && hit(m)); if (!L?.length) return '';
-    return `<section style="--lv:${l.color}"><header><h2>${l.name}</h2><p>${l.age}</p></header><ul>${L.map(m => `<li><a href="#${m.id}"><img src="${thumb(m)}" width="640" height="440" alt="" loading="lazy" decoding="async"><b>${m.name}</b><span>${kindName[m.craft.kind]}، ${fa(m.craft.min)} دقیقه</span>${done.includes(m.id) ? '<i>ساختم!</i>' : ''}</a></li>`).join('')}</ul></section>`;
+    return `<section${i === 5 ? ' class="pro"' : ''} style="--lv:${l.color}"><header><h2>${i === 5 ? 'پروژه‌های حرفه‌ای' : l.name}</h2><p>${l.age}</p>${i === 5 ? '<p>ماشین‌ها و ابزارهای علمی واقعی، با نقشه، اندازه، فهرست قطعه و نمای بازشده. برای هر کدام یک بعدازظهر وقت بگذار.</p>' : ''}</header><ul>${L.map(m => `<li><a href="#${m.id}"><img src="${thumb(m)}" width="640" height="440" alt="" loading="lazy" decoding="async"><b>${m.name}</b><span>${kindName[m.craft.kind]}، ${fa(m.craft.min)} دقیقه</span>${done.includes(m.id) ? '<i>ساختم!</i>' : ''}</a></li>`).join('')}</ul></section>`;
   }).join('') || '<p class="none">برای این سن در این دسته هنوز چیزی نداریم. یک دستهٔ دیگر را امتحان کن.</p>';
 }
 export function wire(done) {

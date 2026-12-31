@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#060818">
 <title>زیر و روی زمین</title>
-<meta name="claude:search" content="سایت آموزشی فارسی برای کودکان دربارهٔ پدیده‌های طبیعی. کودک از فضا تا هستهٔ زمین پایین می‌آید، بیست‌وچهار ماکت سه‌بعدی تعاملی مثل آتش‌فشان، زلزله، چرخهٔ آب و دایناسورها را گام‌به‌گام می‌گرداند، پنجاه کاردستی را با راهنمای سه‌بعدی می‌سازد و بیش از صد پدیده را در کارت‌های سه‌بعدی می‌خواند.">
+<meta name="claude:search" content="سایت آموزشی فارسی برای کودکان دربارهٔ پدیده‌های طبیعی. کودک از فضا تا هستهٔ زمین پایین می‌آید، بیست‌وچهار ماکت سه‌بعدی تعاملی مثل آتش‌فشان، زلزله، چرخهٔ آب و دایناسورها را گام‌به‌گام می‌گرداند، هفتاد کاردستی و پروژهٔ مهندسی را با راهنمای سه‌بعدی می‌سازد و بیش از صد پدیده را در کارت‌های سه‌بعدی می‌خواند.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&family=Playpen+Sans+Arabic:wght@300..700&display=swap">
 <link rel="stylesheet" href="css/style.css">
@@ -17,6 +17,7 @@
   <a class="mark" href="#atlas">زیر و روی زمین</a>
   <span class="tally" id="tally"></span>
   <button class="round" id="sound2" type="button" aria-label="صدا"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V15H8L13 19V5L8 9ZM16.500 9Q18.500 12 16.500 15M19 6.500Q22.500 12 19 17.500"/></svg></button>
+  <a class="pill" href="#map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4A2.500 2.500 0 1 0 6 9A2.500 2.500 0 1 0 6 4M18 8A2.500 2.500 0 1 0 18 13A2.500 2.500 0 1 0 18 8M9 15.500A2.500 2.500 0 1 0 9 20.500A2.500 2.500 0 1 0 9 15.500M8.400 7.300L15.600 9.700M7 9L8.500 15.500M16.300 12.300L10.900 16.300"/></svg><span class="wide">نقشهٔ </span>پیوندها</a>
   <a class="pill shop" href="#workshop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 8.500L20 18M8.500 15.500L20 6M6 4A2.500 2.500 0 1 0 6 9A2.500 2.500 0 1 0 6 4M6 15A2.500 2.500 0 1 0 6 20A2.500 2.500 0 1 0 6 15"/></svg>کارگاه<span class="wide"> کاردستی</span></a>
   <button class="pill" id="openFind" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4A7 7 0 1 0 11 18A7 7 0 1 0 11 4M16.200 16.200L20.500 20.500"/></svg>همهٔ <span id="total"></span> پدیده</button>
 </header>
@@ -44,11 +45,18 @@
 <section id="room" class="workshop" hidden aria-labelledby="roomT">
   <header class="room-head">
     <i class="spot" id="roomSpot"></i>
-    <div><h1 id="roomT">کارگاه نم‌نم</h1><p>چیزهایی را که در سفر دیدی، حالا با دست‌های خودت بساز. هر کاردستی یک ماکت سه‌بعدی دارد که گام‌به‌گام جلوی چشمت ساخته می‌شود؛ بچرخانش و هر گام را هر چند بار که خواستی ببین.</p></div>
+    <div><h1 id="roomT">کارگاه نم‌نم</h1><p>چیزهایی را که در سفر دیدی، حالا با دست‌های خودت بساز. از سگ کاغذی تا موتور برقی و تلسکوپ. هر کار گام‌به‌گام جلوی چشمت ساخته می‌شود؛ بچرخانش، از هم بازش کن و هر گام را دوباره ببین.</p></div>
     <a class="round" href="#atlas" aria-label="برگشت به قصه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></a>
   </header>
   <div class="sift" id="sift"><div id="ages" role="group" aria-label="سن"></div><div id="kinds" role="group" aria-label="دسته"></div><p><span id="count" aria-live="polite"></span> <b id="made"></b></p></div>
   <div id="shelves"></div>
+</section>
+
+<section id="map" hidden aria-labelledby="mapT">
+  <canvas id="mapC"></canvas>
+  <header class="map-head"><div><h1 id="mapT">همه‌چیز به هم وصل است</h1><p>روی هر پدیده بزن و ببین به چه چیزی ربط دارد. بکش و بزرگ‌نمایی کن.</p></div><a class="round" href="#atlas" aria-label="برگشت به قصه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></a></header>
+  <div class="map-zoom"><button class="round" type="button" data-zoom="1.4" aria-label="نزدیک‌تر"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V19M5 12H19"/></svg></button><button class="round" type="button" data-zoom=".714" aria-label="دورتر"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12H19"/></svg></button></div>
+  <aside id="mapInfo" hidden></aside>
 </section>
 
 <section id="player" hidden aria-live="polite">
@@ -57,7 +65,7 @@
     <a class="round" href="#atlas" id="close" aria-label="برگشت به صفحهٔ اصلی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></a>
     <button class="round" id="sound" type="button" aria-label="صدا" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V15H8L13 19V5L8 9ZM16.500 9Q18.500 12 16.500 15M19 6.500Q22.500 12 19 17.500"/></svg></button>
     <button class="round" id="watch" type="button" aria-label="فقط تماشا" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12Q7 5.500 12 5.500T21.500 12Q17 18.500 12 18.500T2.500 12ZM12 9A3 3 0 1 0 12 15A3 3 0 1 0 12 9"/></svg></button>
-    <ol class="steps" id="dots"></ol>
+    <div class="modes" id="modes" role="group" aria-label="بخش‌ها"><button type="button" data-mode="story"></button><button type="button" data-mode="lab"></button><button type="button" data-mode="know"></button></div>
     <p class="scene-name" id="sceneName"></p>
   </div>
   <div class="telemetry"><canvas id="inset" width="280" height="280" hidden></canvas><div class="readout" id="readout" hidden><span></span><b></b></div></div>
@@ -71,9 +79,10 @@
     <div class="slider" id="sliderBox"><div class="slider-top"><label for="slider"></label><output for="slider"></output></div><input id="slider" type="range"><div class="ends"><span></span><span></span></div></div>
     <button class="btn act" id="action" type="button"></button>
   </div>
+  <div class="reel" id="reel"><button class="round" id="play" type="button" aria-pressed="false" aria-label="پخش خودکار"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p1" d="M8 5L19 12L8 19Z"/><path class="p2" d="M8.500 5.500V18.500M15.500 5.500V18.500"/></svg></button><ol id="dots"></ol></div>
 </section>
 
-<dialog id="card"><div class="card-in"><div id="cardArt"></div><div class="card-copy"><h2 id="cardName"></h2><p id="cardText"></p><button class="say" id="cardSay" type="button">برایم بخوان</button><div class="nav"><button class="round" id="cardPrev" type="button" aria-label="پدیدهٔ قبلی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 5.500L16 12L9.500 18.500"/></svg></button><button class="btn" id="cardNext" type="button">پدیدهٔ بعدی</button></div></div><button class="round" id="cardClose" type="button" aria-label="بستن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></button></div></dialog>
+<dialog id="card"><div class="card-in"><div id="cardArt"></div><div class="card-copy"><h2 id="cardName"></h2><p id="cardText"></p><button class="say" id="cardSay" type="button">برایم بخوان</button><ul class="kins" id="cardKin"></ul><div class="nav"><button class="round" id="cardPrev" type="button" aria-label="پدیدهٔ قبلی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 5.500L16 12L9.500 18.500"/></svg></button><button class="btn" id="cardNext" type="button">پدیدهٔ بعدی</button></div></div><button class="round" id="cardClose" type="button" aria-label="بستن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></button></div></dialog>
 <dialog id="finder"><div class="find-in"><div class="find-head"><label for="q">دنبال چه می‌گردی؟</label><input id="q" type="search" placeholder="رنگین‌کمان، زلزله، ماموت…" autocomplete="off"><button class="round" id="findClose" type="button" aria-label="بستن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></button></div><div id="found"></div></div></dialog>
 <noscript>برای دیدن ماکت‌های سه‌بعدی، جاوااسکریپت مرورگر را روشن کن.</noscript>
 <script type="module" src="js/main.js"></script>

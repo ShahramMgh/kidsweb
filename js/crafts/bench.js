@@ -30,7 +30,7 @@ export const fill = (r, h, c, y = .06) => { const m = mesh(new THREE.CylinderGeo
 export const line = (pts, r, c, closed = false) => { const cv = new THREE.CatmullRomCurve3(pts.map(p => V(...p)), closed, 'centripetal'); return mesh(new THREE.TubeGeometry(cv, Math.max(16, pts.length * 10), r, 10, closed), M(c)); };
 export const rope = (pts, r, c) => { const m = M(c), g = group(line(pts, r, m)); for (const p of [pts[0], pts.at(-1)]) g.add(ball(r, m, ...p, 1)); return g; };
 export const blob = (r, c, sx = 1, sy = 1, sz = 1) => { const b = ball(r, M(c), 0, 0, 0); b.geometry.scale(sx, sy, sz); b.geometry.computeVertexNormals(); return b; };
-export const card = (pts, c, th = .035) => { const s = pts.isShape ? pts : new THREE.Shape(pts.map(p => new THREE.Vector2(...p))), g = new THREE.ExtrudeGeometry(s, { depth: th, bevelEnabled: false, curveSegments: 24 }); g.translate(0, 0, -th / 2); return mesh(g, M(c)); };
+export const card = (pts, c, th = .035) => { const s = pts instanceof THREE.Shape ? pts : new THREE.Shape(pts.map(p => new THREE.Vector2(...p))), g = new THREE.ExtrudeGeometry(s, { depth: th, bevelEnabled: false, curveSegments: 24 }); g.translate(0, 0, -th / 2); return mesh(g, M(c)); };
 export const flat = o => { o.geometry.rotateX(-PI / 2); return o; }; // کاغذ ایستاده را روی میز می‌خواباند
 export const ngon = (r, n, a0 = PI / 2, r2) => Array.from({ length: r2 ? n * 2 : n }, (_, i) => { const k = r2 ? n * 2 : n, a = a0 + i / k * TAU, q = r2 && i % 2 ? r2 : r; return [cos(a) * q, sin(a) * q]; });
 export const leafPts = (l, w) => { const a = []; for (let i = 0; i <= 14; i++) a.push([sin(i / 14 * PI) ** .85 * w, i / 14 * l]); for (let i = 13; i > 0; i--) a.push([-(sin(i / 14 * PI) ** .85) * w, i / 14 * l]); return a; };
@@ -86,24 +86,33 @@ class Fold {
   tick(U) { let i = 0; this.ops.forEach((o, k) => { if (k && U(o.tr) > 0) i = k; }); const nx = this.ops[i + 1]; this.ops.forEach((o, k) => { o.G.visible = k === i; if (k === i && o.set) { const u = U(o.tr); o.set(o.B, u); if (o.crease) o.crease.visible = u < .5; } }); return nx; }
 }
 
-/* ---------- زیرانداز برش ---------- */
-let matTex; function cuttingMat() {
-  if (!matTex) { const c = document.createElement('canvas'); c.width = 1024; c.height = 768; const x = c.getContext('2d'); x.fillStyle = '#2d6664'; x.fillRect(0, 0, 1024, 768); for (let i = 0; i <= 32; i++) { x.strokeStyle = i % 4 ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.22)'; x.lineWidth = i % 4 ? 1.5 : 2.5; x.beginPath(); x.moveTo(32 + i * 30, 32); x.lineTo(32 + i * 30, 736); if (i <= 23) { x.moveTo(32, 32 + i * 30.6); x.lineTo(992, 32 + i * 30.6); } x.stroke(); } matTex = new THREE.CanvasTexture(c); matTex.colorSpace = THREE.SRGBColorSpace; matTex.anisotropy = 8; }
-  const top = new THREE.Mesh(new THREE.PlaneGeometry(9.2, 6.9), new THREE.MeshStandardMaterial({ map: matTex, roughness: .8 })); top.rotation.x = -PI / 2; top.position.y = .001; top.receiveShadow = true; const b = brick(9.4, .16, 7.1, '#204d4c', .07); b.position.y = -.081; return group(b, top);
+/* ---------- میز کار: چوب گردو، و رویش زیرانداز برش یا کاغذ نقشه ---------- */
+const tex = {}, paint = (key, w, h, f) => { if (!tex[key]) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = tex[key] = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; } return tex[key]; };
+const grid = (x, step, major, a, b) => { for (let i = 0; i <= 960 / step; i++) { x.strokeStyle = i % major ? a : b; x.lineWidth = i % major ? 1.5 : 2.5; x.beginPath(); x.moveTo(32 + i * step, 32); x.lineTo(32 + i * step, 736); if (i * step <= 704) { x.moveTo(32, 32 + i * step); x.lineTo(992, 32 + i * step); } x.stroke(); } };
+function wood(x, w, h) { let q = 7; const R = () => (q = q * 16807 % 2147483647) / 2147483647; for (let p = 0; p < 6; p++) { const y = p * h / 6, l = 24 + R() * 7; x.fillStyle = `hsl(${20 + R() * 5} 36% ${l}%)`; x.fillRect(0, y, w, h / 6); for (let i = 0; i < 46; i++) { const yy = y + R() * h / 6, am = R() * 7; x.strokeStyle = `hsla(${16 + R() * 10} 44% ${R() > .5 ? l + 8 : l - 8}% / .28)`; x.lineWidth = .6 + R() * 1.9; x.beginPath(); for (let u = 0; u <= w; u += 32) x.lineTo(u, Math.max(y, Math.min(y + h / 6, yy + sin(u * .006 + i) * am))); x.stroke(); } x.fillStyle = 'rgba(12,5,2,.75)'; x.fillRect(0, y, w, 2.5); } x.globalCompositeOperation = 'destination-in'; const g = x.createRadialGradient(w / 2, h / 2, w * .20, w / 2, h / 2, w * .5); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); }
+function blueprint(x) { x.fillStyle = '#1f5aa8'; x.fillRect(0, 0, 1024, 768); grid(x, 24, 5, 'rgba(255,255,255,.10)', 'rgba(255,255,255,.26)'); x.strokeStyle = 'rgba(255,255,255,.8)'; x.lineWidth = 4; x.strokeRect(32, 32, 960, 704); x.fillStyle = '#1f5aa8'; x.fillRect(752, 616, 240, 120); x.strokeRect(752, 616, 240, 120); x.lineWidth = 2; for (const y of [656, 696]) { x.beginPath(); x.moveTo(752, y); x.lineTo(992, y); x.stroke(); } x.beginPath(); x.moveTo(872, 656); x.lineTo(872, 736); x.stroke(); x.setLineDash([16, 8, 4, 8]); x.strokeStyle = 'rgba(255,255,255,.4)'; for (const r of [120, 230]) { x.beginPath(); x.arc(512, 384, r, 0, 7); x.stroke(); } x.beginPath(); x.moveTo(70, 384); x.lineTo(954, 384); x.moveTo(512, 60); x.lineTo(512, 708); x.stroke(); x.setLineDash([]); }
+function desk(pro) {
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(34, 34), new THREE.MeshStandardMaterial({ map: paint('wood', 1536, 1536, wood), transparent: true, roughness: .62 })); f.rotation.x = -PI / 2; f.position.y = pro ? -.03 : -.17; f.receiveShadow = true; f.renderOrder = -5;
+  const m = pro ? paint('blue', 1024, 768, blueprint) : paint('mat', 1024, 768, x => { x.fillStyle = '#23696b'; x.fillRect(0, 0, 1024, 768); grid(x, 30, 4, 'rgba(255,255,255,.07)', 'rgba(255,255,255,.22)'); });
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(pro ? 11.6 : 9.2, pro ? 8.7 : 6.9), new THREE.MeshStandardMaterial({ map: m, roughness: pro ? .95 : .8 })); top.rotation.x = -PI / 2; top.position.y = pro ? -.004 : .001; top.receiveShadow = true; if (pro) return group(f, top); const b = brick(9.4, .16, 7.1, '#174547', .07); b.position.y = -.081; return group(f, b, top);
 }
 
 /* ---------- سازنده ---------- */
 export function build(def) {
-  reseed(11); const g = group(cuttingMat()), steps = [], tracks = new Map(), fx = [], folds = [], loops = []; let n = -1, cur = 0, last = 0, cam = [1.6, 5.4, 9.4], look = [0, 1, 0];
+  reseed(11); const pro = def.lv === 5, g = group(desk(pro)), parts = [], steps = [], tracks = new Map(), fx = [], folds = [], loops = [], dims = []; let n = -1, cur = 0, last = 0, cam = [1.6, 5.4, 9.4], look = [0, 1, 0];
   const ends = [], snap = o => [...o.position.toArray(), o.rotation.x, o.rotation.y, o.rotation.z, ...o.scale.toArray()], put = (o, a) => { o.position.set(a[0], a[1], a[2]); o.rotation.set(a[3], a[4], a[5]); o.scale.set(a[6], a[7], a[8]); };
   const add = o => { if (!o.parent) g.add(o); return o; };
   const k = {
     g,
     time({ d = 1, w, gap = .12 } = {}) { const a = w ? last : cur; last = a; cur = Math.max(cur, a + d + gap); ends[n] = cur; return { step: n, at: a, d }; },
     step(t, d, o = {}) { n++; cur = last = 0; ends[n] = 0; if (o.cam) cam = o.cam; if (o.look) look = o.look; steps.push({ t, d, cam, look, labels: [] }); return k; },
+    /* خط اندازه، مثل نقشه‌های فنی */
+    dim(a, b, text) { const A = V(...a), Bv = V(...b), L = A.distanceTo(Bv), m = new THREE.MeshBasicMaterial({ color: '#ffffff' }), o = group(), d = Bv.clone().sub(A).normalize(), q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d), bar = new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, L, 6), m); bar.position.y = L / 2; o.add(bar); for (const [y, r] of [[.1, PI], [L - .1, 0]]) { const c = new THREE.Mesh(new THREE.ConeGeometry(.07, .2, 10), m); c.position.y = y; c.rotation.x = r; o.add(c); } o.position.copy(A); o.quaternion.copy(q); g.add(o); dims.push([n, o]); steps[n].labels.push([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, text]); return k; },
+    /* نام قطعه برای نقشهٔ بازشده */
+    name(o, text) { parts.push({ o, name: text }); return o; },
     tag(text, x, y, z = 0) { steps[n].labels.push([x, y, z, text]); return k; },
     wait(s) { cur += s; return k; },
-    in(o, { from = [0, 1.8, 0], spin: r = [0, 0, 0], ...t } = {}) { add(o); const b = snap(o), a = b.slice(); for (let i = 0; i < 3; i++) { a[i] += from[i]; a[3 + i] += r[i]; } tracks.set(o, [...(tracks.get(o) || []), { ...k.time(t), a, b, show: 1 }]); return o; },
+    in(o, { from = [0, 1.8, 0], spin: r = [0, 0, 0], ...t } = {}) { if (t.name) k.name(o, t.name); add(o); const b = snap(o), a = b.slice(); for (let i = 0; i < 3; i++) { a[i] += from[i]; a[3 + i] += r[i]; } tracks.set(o, [...(tracks.get(o) || []), { ...k.time(t), a, b, show: 1 }]); return o; },
     all(list, o = {}) { list.forEach((x, i) => { k.in(x, { d: .7, gap: -.7 + (o.each ?? .16), ...o }); }); cur += .7; ends[n] = cur; return list; },
     to(o, { p, r, s }, t) { const a = snap(o); if (p) o.position.set(...p.map((v, i) => v ?? a[i])); if (r) o.rotation.set(...r.map((v, i) => v ?? a[3 + i])); if (s) Array.isArray(s) ? o.scale.set(...s) : o.scale.setScalar(s); add(o); tracks.set(o, [...(tracks.get(o) || []), { ...k.time(t), a, b: snap(o) }]); return o; },
     /* رشد کردن از هیچ */
@@ -125,11 +134,16 @@ export function build(def) {
     /* بالا آمدن آب یا هر چیز پرشونده */
     rise(o, t) { add(o); const y = o.scale.y; k.run(u => { o.visible = u > .01; o.scale.y = Math.max(.001, y * u); }, { d: 2, ...t }); return o; },
   };
-  def.make(k); g.traverse(o => { if (o.material?.userData?.glass) { o.renderOrder = 3; o.castShadow = false; } }); const N = steps.length;
-  return { g, steps, craft: def, last: N - 1, sunFrom: [-5, 11, 7], action: { label: 'دوباره نشانم بده', run: s => { s.time = 0; } },
+  def.make(k); g.traverse(o => { if (o.material?.userData?.glass) { o.renderOrder = 3; o.castShadow = false; } }); const N = steps.length; let ex = 0, base = null; const box = new THREE.Box3(), all = new THREE.Box3(), C = V();
+  // نمای بازشده: هر قطعه از مرکز کار دور می‌شود، بالایی‌ها بیشتر
+  const spread = () => { base = []; g.updateMatrixWorld(true); const list = [...tracks.keys()].filter(o => { for (let p = o.parent; p && p !== g; p = p.parent) if (tracks.has(p)) return false; return o.visible; }); for (const o of list) { box.setFromObject(o); if (!box.isEmpty()) { base.push([o, box.getCenter(V())]); all.union(box); } } all.getCenter(C); const H = all.max.y - all.min.y; for (const b of base) { const c = b[1], d = V((c.x - C.x) * .85, (c.y - all.min.y) * Math.min(.75, 1.9 / H) + .1, (c.z - C.z) * .95); if (Math.hypot(d.x, d.z) < .25 && d.y < .25 * H) d.y -= .05; b[2] = d; } };
+  const turn = new THREE.Quaternion(), off = V();
+  for (const p of parts) p.at = v => { box.setFromObject(p.o); return box.isEmpty() ? v.set(0, 0, 0) : box.getCenter(v); };
+  return { g, steps, craft: def, last: N - 1, desk: 1, ends, parts, sunFrom: [-5, 11, 7], action: { label: 'دوباره نشانم بده', run: s => { s.time = 0; } },
     update(dt, t, s) {
       const U = x => { if (s.step > x.step) return 1; if (s.step < x.step) return 0; if (!s.motion) return 1; const v = clamp((s.time - .7 - x.at) / x.d); return v * v * (3 - 2 * v); };
       for (const [o, L] of tracks) { let st = L[0].a, vis = L[0].show !== 1, pop = 1; for (const x of L) { const u = U(x); if (u <= 0) break; st = u >= 1 ? x.b : x.a.map((v, i) => v + (x.b[i] - v) * u); if (x.show === 1) { vis = true; pop = Math.min(1, u * 3.5); } if (x.show === -1) { pop = 1 - u; vis = u < 1; } } put(o, st); if (pop < 1) o.scale.multiplyScalar(Math.max(.001, pop)); o.visible = vis; }
-      for (const x of fx) x.f(U(x), t, s.step === x.step); folds.forEach(f => f.tick(U)); for (const [i, f] of loops) f(dt, t, s.step > i || (s.step === i && s.time > ends[i] * .8 + .7), s);
+      for (const x of fx) x.f(U(x), t, s.step === x.step); folds.forEach(f => f.tick(U)); for (const [i, f] of loops) f(dt, t, s.step > i || (s.step === i && s.time > ends[i] * .8 + .7) && !s.ex, s);
+      for (const [i, o] of dims) o.visible = s.step === i && !s.ex && s.time > 1.2; if (s.ex && !base) spread(); ex += ((s.ex || 0) - ex) * (1 - Math.exp(-dt * 2.6)); if (ex > .002 && base) for (const [o, , d] of base) { o.parent.getWorldQuaternion(turn).invert(); o.position.add(off.copy(d).multiplyScalar(ex).applyQuaternion(turn)); }
     } };
 }

@@ -7,7 +7,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 
 export const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-export const MOODS = ['space', 'sky', 'life', 'land', 'sea', 'time', 'deep', 'core'];
+export const MOODS = ['space', 'sky', 'life', 'land', 'sea', 'time', 'deep', 'core', 'studio', 'plan'];
 
 /* ---------- پس‌زمینهٔ زنده؛ مرز دو لایه با اسکرول از صفحه رد می‌شود ---------- */
 const SKY = GLNOISE + `
@@ -36,6 +36,11 @@ vec3 mood(int k,vec2 u,vec2 p){
     return c*(.52+.58*smoothstep(1.4,.1,length(p-vec2(-.25,.15))))+lin(1.,.80,.55)*pow(max(0.,1.-length(p-vec2(-uAsp*.42,.5))*.8),3.)*.28+lin(1.,.7,.4)*motes(p,9.,vec2(.05,.03),.04)*.18;}
   if(k==6){float w=f2(p*1.6+uT*.012),f=f2(p*2.2+w*2.1+vec2(0.,uT*.02)),v=smoothstep(.055,0.,abs(f-.5));vec3 c=mix(lin(.13,.08,.17),lin(.36,.15,.19),w)*(.8+.4*f2(p*7.));float g=smoothstep(.16,0.,abs(f-.5))*(.35+.65*smoothstep(.9,.0,u.y));
     return c+lin(.95,.32,.12)*g*.16+lin(1.,.62,.28)*v*(.35+.65*smoothstep(.9,0.,u.y))*.26+lin(1.,.5,.15)*motes(p,8.,vec2(.05,-.35),.05)*1.3;}
+  if(k==8){/* کارگاه: دیوار تخته‌سوراخ‌دار، چراغ گرم و نورهای محو */float l=length((p-vec2(-uAsp*.24,.44))*vec2(.8,1.));vec3 c=mix(lin(.10,.17,.23),lin(.20,.36,.41),smoothstep(1.15,.0,l));c+=lin(1.,.76,.46)*pow(max(0.,1.-l*.95),2.6)*.42;
+    vec2 g=fract(p*15.)-.5;c*=1.-.30*smoothstep(.13,.07,length(g))*smoothstep(-.02,.30,u.y);c=mix(c,lin(.15,.10,.09),smoothstep(.16,-.10,u.y)*.75);
+    for(int i=0;i<2;i++){float z=float(i),s=2.6+z*2.4;vec2 q=p*s+uM*.10*(z+1.)+vec2(z*3.7,0.),b=floor(q);float h=h3(vec3(b,s));vec2 o=(vec2(fract(h*57.),fract(h*113.))-.5)*.4;float d=length(fract(q)-.5-o),R=.10+.16*fract(h*31.);c+=mix(lin(1.,.70,.40),lin(.45,.85,.85),fract(h*17.))*smoothstep(R,R-.05,d)*step(.70,h)*.055*(.7+.3*sin(uT*.5+h*30.))*smoothstep(.22,.55,u.y);}
+    return c;}
+  if(k==9){/* کاغذ نقشهٔ فنی */vec3 c=mix(lin(.05,.17,.40),lin(.12,.34,.66),smoothstep(1.25,.05,length(p-vec2(-.15,.05))));c*=.95+.10*f2(p*6.);vec2 a=abs(fract(p*18.+.5)-.5)/18.,b=abs(fract(p*3.6+.5)-.5)/3.6;float px=.0011;c+=lin(.55,.78,1.)*(smoothstep(px*1.4,0.,min(a.x,a.y))*.10+smoothstep(px*2.,0.,min(b.x,b.y))*.20);return c;}
   vec2 q=p-vec2(0.,-.15);float r=length(q),w=f2(q*2.6+f2(q*1.8-uT*.05)*1.8+uT*.03);vec3 c=mix(lin(1.,.90,.66)*1.45,lin(1.,.42,.07)*1.35,smoothstep(.1,.85,r+(w-.5)*.6));return mix(c,lin(.36,.05,.03),smoothstep(.65,1.35,r+(w-.5)*.5));}
 float rim(int k,float x){
   if(k==1)return (f2(vec2(x*2.2+uT*.02,uT*.03))-.5)*.34;
@@ -83,7 +88,8 @@ class Depth extends Pass {
 
 /* نور هر لایه: [آسمان، افق، زمین، رنگ خورشید، شدت، نور پشت] */
 const LIGHT = [['#27306b', '#5b5296', '#241c46', '#fff0da', 3.0, '#a9b8ff'], ['#6fa8e6', '#ffe0c8', '#c0a99b', '#ffe6c4', 3.0, '#bcd9ff'], ['#a9d9a0', '#f4f0c0', '#3d6a4c', '#fff0c2', 2.9, '#c9ffd9'], ['#8a8cd0', '#ffc49a', '#9a6a62', '#ffd9a8', 3.1, '#b6a8ff'],
-  ['#8fe0ea', '#79c4d4', '#1f5a78', '#e9fff6', 2.7, '#8fe6ff'], ['#c9a0a0', '#ffd6a6', '#96664e', '#ffdcab', 3.1, '#d8b6ff'], ['#5a4a7c', '#e08a62', '#8a3a30', '#ffd8b4', 2.9, '#ff9c78'], ['#ffb066', '#ffd59a', '#b04a20', '#ffe0b0', 3, '#ff9c78']];
+  ['#8fe0ea', '#79c4d4', '#1f5a78', '#e9fff6', 2.7, '#8fe6ff'], ['#c9a0a0', '#ffd6a6', '#96664e', '#ffdcab', 3.1, '#d8b6ff'], ['#5a4a7c', '#e08a62', '#8a3a30', '#ffd8b4', 2.9, '#ff9c78'], ['#ffb066', '#ffd59a', '#b04a20', '#ffe0b0', 3, '#ff9c78'],
+  ['#7fa6b4', '#ffd2a0', '#6b4a38', '#ffe2b8', 3.2, '#9fe0e6'], ['#9cc4ff', '#cfe2ff', '#2a5aa0', '#f4f8ff', 2.9, '#a8ccff']];
 
 export function makeWorld(host) {
   let gl; try { gl = new THREE.WebGLRenderer({ powerPreference: 'high-performance' }); } catch (e) { console.warn(e); return null; }
