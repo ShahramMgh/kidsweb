@@ -1,7 +1,8 @@
 // جعبه‌ابزار ساخت ماکت‌های سه‌بعدی: زمین برش‌خورده، ذره‌ها، جریان‌ها، ابر، درخت، خانه و بدن جانوران.
 import * as THREE from 'three';
+import { EARTHGLSL, wireEarth } from './earth.js';
 export { THREE };
-export { loadModels, prop, scatter, lawn, forest, house, child, Beast, skinOf } from './models.js'; // مدل‌های Blender
+export { loadModels, prop, scatter, ferns, lawn, forest, house, child, Beast, skinOf } from './models.js'; // مدل‌های Blender
 
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const lerp = (a, b, t) => a + (b - a) * t;
@@ -32,25 +33,28 @@ float fb2(vec3 p){return n3(p)*.55+n3(p*2.1+7.1)*.28+n3(p*4.3+3.)*.14;}
 vec3 bumpN(vec3 pos,vec3 n,float h,float face){vec3 sx=dFdx(pos),sy=dFdy(pos),r1=cross(sy,n),r2=cross(n,sx);float d=dot(sx,r1)*face;vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(d)*n-g+1e-9);}`;
 
 /* جنس‌ها: «clay» دانهٔ ریز و سایه‌روشن دست‌ساز دارد و «water» موج و بازتاب */
-const dress = (m, kind) => {
+const dress = (m, kind, layer = -1, scale = .42) => {
+  const E = kind === 'earth'; // زمین: بافت و ناهمواری واقعی
   m.onBeforeCompile = sh => {
-    sh.uniforms.uT = clock;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=position;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;uniform float uT;' + GLNOISE)
+    sh.uniforms.uT = clock; if (E) wireEarth(sh);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;' + (E ? 'varying vec3 vNo;' : '')).replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=position;' + (E ? 'vNo=normal;' : ''));
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;uniform float uT;' + GLNOISE + (E ? EARTHGLSL : ''))
       .replace('#include <color_fragment>', `#include <color_fragment>
-        ${kind === 'water' ? 'diffuseColor.a=diffuseColor.a*.85+.16;' : (kind === 'soft' || kind === 'mist') ? 'diffuseColor.rgb*=.97+.06*n3(vO*5.);' : 'float gr=n3(vO*7.)*.6+n3(vO*23.)*.4;diffuseColor.rgb*=.86+.28*gr;'}`)
+        ${E ? `vec3 en=earthen(diffuseColor.rgb,vO,${scale.toFixed(3)},${layer.toFixed(1)},.92);` : kind === 'water' ? 'diffuseColor.a=diffuseColor.a*.85+.16;' : (kind === 'soft' || kind === 'mist') ? 'diffuseColor.rgb*=.97+.06*n3(vO*5.);' : 'float gr=n3(vO*7.)*.6+n3(vO*23.)*.4;diffuseColor.rgb*=.86+.28*gr;'}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        ${kind === 'water' ? 'float hh=n3(vec3(vO.x*2.6+uT*.35,vO.y*2.,vO.z*2.6-uT*.25))*.05+n3(vec3(vO.x*7.-uT*.5,vO.y*6.,vO.z*7.+uT*.4))*.014;' : (kind === 'soft' || kind === 'mist') ? 'float hh=n3(vO*4.)*.03;' : 'float hh=n3(vO*9.)*.011+n3(vO*31.)*.004;'}
-        normal=bumpN(-vViewPosition,normal,hh,faceDirection);`)
+        ${kind === 'water' ? 'float hh=n3(vec3(vO.x*2.6+uT*.35,vO.y*2.,vO.z*2.6-uT*.25))*.05+n3(vec3(vO.x*7.-uT*.5,vO.y*6.,vO.z*7.+uT*.4))*.014;' : E ? 'float hh=n3(vO*6.)*.012;' : (kind === 'soft' || kind === 'mist') ? 'float hh=n3(vO*4.)*.03;' : 'float hh=n3(vO*9.)*.011+n3(vO*31.)*.004;'}
+        normal=bumpN(-vViewPosition,normal,hh,faceDirection);${E ? 'normal=normalize(normal+normalMatrix*en*1.15*faceDirection);' : ''}`)
       .replace('#include <opaque_fragment>', kind === 'water' ? `float fr=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.);diffuseColor.a=mix(diffuseColor.a,min(1.,diffuseColor.a+.35),fr);outgoingLight+=fr*vec3(.10,.22,.28);
         #include <opaque_fragment>` : `${kind === 'mist' ? 'diffuseColor.a*=1.25*smoothstep(.05,.85,abs(dot(normal,normalize(vViewPosition))));' : ''}
         float mx=max(max(outgoingLight.r,outgoingLight.g),outgoingLight.b);if(mx>.6)outgoingLight*=(.6+.46*(1.-exp(-(mx-.6)/1.05)))/mx; // برف نمی‌سوزد
         #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'zr-' + kind;
+  m.customProgramCacheKey = () => 'zr-' + kind + layer + scale;
   return m;
 };
 export const mat = (color, o = {}) => o.metalness > .5 ? new THREE.MeshStandardMaterial({ color, ...o }) : dress(new THREE.MeshStandardMaterial({ color, roughness: .78, ...o }), o.roughness === 1 ? (o.transparent ? 'mist' : 'soft') : 'clay');
+/* زمین و سنگ؛ layer (۰ تا ۶) بافت را ثابت می‌کند، وگرنه از روی رنگ انتخاب می‌شود */
+export const earthMat = (color, { layer, scale, ...o } = {}) => dress(new THREE.MeshStandardMaterial({ color, roughness: .92, ...o }), 'earth', layer, scale);
 export const waterMat = o => dress(new THREE.MeshStandardMaterial({ color: '#fff', ...o, roughness: .12, metalness: .05, envMapIntensity: 1.6 }), 'water');
 // نورانی‌ها: وسطشان داغ‌تر از لبه است و رنگ‌های گرم مثل گدازه می‌جوشند
 export const glow = (color, o = {}) => {
@@ -94,7 +98,7 @@ export function terrain({ x0 = -5, x1 = 5, z0 = -3.5, z1 = 3.5, nx: ax = 50, nz:
   const ix = [], W = nx + 1;
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * W + i, b = a + W; if ((i + j) % 2) ix.push(a, b, a + 1, a + 1, b, b + 1); else ix.push(a, b, b + 1, a, b + 1, a + 1); }
   top.setIndex(ix);
-  const g = group(), m = wet ? waterMat({ vertexColors: true, ...material }) : mat(0xffffff, { vertexColors: true, ...material });
+  const g = group(), m = wet ? waterMat({ vertexColors: true, ...material }) : earthMat(0xffffff, { vertexColors: true, ...material });
   const mt = new THREE.Mesh(top, m), mw = new THREE.Mesh(wall, m);
   mt.receiveShadow = mw.receiveShadow = true; mt.castShadow = !wet; mw.castShadow = false;
   mt.frustumCulled = mw.frustumCulled = false;

@@ -1,6 +1,6 @@
 // اسباب صحنه: همان واژه‌های blender/cards.txt را در مرورگر می‌سازد، ولی هر تکه جداست و می‌تواند حرکت کند.
 // صفحهٔ تصویر ۶۴×۶۴ است (x به راست، y به پایین). هر چرخهٔ انیمیشن تابعی از t بین ۰ و ۱ است.
-import { THREE, mat, glow, waterMat, noise, clamp, lerp, smooth, prop, Beast, scatter, halo } from '../kit.js';
+import { THREE, mat, earthMat, glow, waterMat, noise, clamp, lerp, smooth, prop, Beast, scatter, halo } from '../kit.js';
 import { Child } from '../models.js';
 import { makeGlobe, moonBall, sunBall } from '../globe.js';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -19,6 +19,7 @@ function paint(c, kind, band) {
   const o = al < 1 ? { transparent: true, opacity: al * .85, depthWrite: false } : {}; let m;
   if (kind === 'glow') m = glow(c, o); else if (kind === 'water') m = waterMat({ color: c, ...o });
   else if (kind === 'crystal') m = new THREE.MeshPhysicalMaterial({ color: c, roughness: .06, clearcoat: 1, emissive: c, emissiveIntensity: .3, transparent: true, opacity: .9, flatShading: true, envMapIntensity: 1.8 });
+  else if (kind.startsWith('earth')) m = earthMat(c, { layer: kind[5] ? +kind[5] : undefined, scale: .5, ...o });
   else m = mat(c, { roughness: kind === 'gloss' ? .22 : kind === 'ice' ? .16 : .78, envMapIntensity: kind === 'gloss' || kind === 'ice' ? 1.4 : 1, ...o });
   if (al < 1 && band === 'space') { m.emissive?.set(c); if (m.emissive) m.emissiveIntensity = .7; }
   return m;
@@ -87,7 +88,10 @@ export function build(spec, band) {
   const wrap = y => floor[1] + (y - floor[0]) * U / TE, put = (geo, m, x = 0, y = 0, z = 0) => { const q = new THREE.Mesh(geo, m); q.position.set(x, y, z); q.castShadow = !m.isMeshBasicMaterial && !(m.transparent && m.opacity < .6); q.receiveShadow = true; geo.userData.own = true; T.add(q); return q; };
   const pal = {}, tint = (c, k = '') => pal[c + k] ||= paint(c, k, band);
 
+  /* تکه‌های پهن خاکی و سنگی بافت طبیعی می‌گیرند؛ آب، یخ و چیزهای نورانی نه */
+  const land = (c, l = '') => c.length > 7 || WATER.includes(c) || HOT.includes(c) || ICE.includes(c) ? '' : 'earth' + l;
   function slab(ps, c, th = .34, { z = null, bev = .055, kind = '', lay = null } = {}) {
+    if (!kind) { let a = 99, b = -99; for (const { p } of ps) for (const q of p) { a = min(a, q[0]); b = max(b, q[0]); } if (b - a > 30) kind = land(c); }
     const up = kind.startsWith('up'), mask = new Uint8Array(R * R); let top = 0, miny = 99; for (const { p } of ps) for (const q of p) miny = min(miny, q[1]);
     cells((x, y, k) => { for (const { p } of ps) if (inside(p, x, y)) mask[k] ^= 1; if (mask[k]) top = max(top, H[k]); }); lay ??= !!floor && miny > floor[0] - 3 && !up; z ??= top + (th > .2 ? .10 : th * .6); if (lay) { th = .05; bev = .02; }
     const shapes = ps.filter(s => s.p.length > 2).map(({ p }) => { const q = p.filter((a, i) => !i || hypot(a[0] - p[i - 1][0], a[1] - p[i - 1][1]) > 1e-3); if (hypot(q[0][0] - q.at(-1)[0], q[0][1] - q.at(-1)[1]) < 1e-3) q.pop(); return new THREE.Shape(q.map(([a, b]) => new THREE.Vector2(X(a), lay ? (Y(b) - Y(floor[0])) / sin(EL) : Y(b)))); });
@@ -125,10 +129,10 @@ export function build(spec, band) {
   const bank = (x, y, z, c, e, r) => { const l = lights.length < 2 ? new THREE.PointLight(c, e, 9, 1.6) : null; if (l) { l.position.set(x, y, z); lights.push(l); T.add(l); T.lamp = l; l.userData.e = e; } };
 
   const S = {
-    ground(y, c) {
+    ground(y, c, layer = '') {
       const z = front(32, y, 6) + .1, n = 90, D = (64 - y + 12) * U / sin(EL), geo = new THREE.PlaneGeometry(1, 1, n, 45), P = geo.attributes.position; floor = [y, z];
-      for (let j = 0, k = 0; j <= 45; j++) for (let i = 0; i <= n; i++, k++) { const a = (i / n - .5) * 12, d = D * j / 45, h = .055 * noise(a * .8 + y, d * .8 + 5); P.setXYZ(k, a, Y(y) + h * cos(EL) - d * sin(EL), z + d * cos(EL) + h * sin(EL)); } geo.computeVertexNormals(); const m = tint(c); m.side = THREE.DoubleSide; put(geo, m);
-      const w = put(new THREE.PlaneGeometry(12, 3), tint(c), 0, Y(y) - 1.45, z - .03); w.receiveShadow = false; cells((a, b, k) => { if (b > y) H[k] = max(H[k], z + (b - y) * U / TE); }); const q = new THREE.Color(c); if (q.g > q.r * 1.25 && q.g > q.b * 1.5) grow.push([y, c, z, T]);
+      for (let j = 0, k = 0; j <= 45; j++) for (let i = 0; i <= n; i++, k++) { const a = (i / n - .5) * 12, d = D * j / 45, h = .055 * noise(a * .8 + y, d * .8 + 5); P.setXYZ(k, a, Y(y) + h * cos(EL) - d * sin(EL), z + d * cos(EL) + h * sin(EL)); } geo.computeVertexNormals(); const m = tint(c, land(c, layer)); m.side = THREE.DoubleSide; put(geo, m);
+      const w = put(new THREE.PlaneGeometry(12, 3), tint(c, land(c, layer)), 0, Y(y) - 1.45, z - .03); w.receiveShadow = false; cells((a, b, k) => { if (b > y) H[k] = max(H[k], z + (b - y) * U / TE); }); const q = new THREE.Color(c); if (q.g > q.r * 1.25 && q.g > q.b * 1.5) grow.push([y, c, z, T]);
     },
     flat(y, c, y2 = 64) { const b = y2 >= 64 ? y2 + 20 : y2; slab([{ z: true, p: [[-30, y], [94, y], [94, b], [-30, b]] }], c, .5, { lay: false }); },
     layers(y, ...c) { c.forEach((k, i) => slab(trace(`M-32 ${y + i * (64 - y) / c.length}q8 -5 16 0${'t16 0'.repeat(7)}V90H-32Z`), k, .5, { lay: false })); },

@@ -387,6 +387,7 @@ self.studio = {
   skip: sec => { const k = P || on; for (let i = 0; i < sec * 30; i++) { T += 1 / 30; advance(k, 1 / 30, T); } vis = 1; snap = true; if (tw) { cam.position.copy(tw.p1); ctl.target.copy(tw.l1); tw = null; } },
   // یک قاب از صحنه با آسمان همان لایه؛ برای تصویر کوچک انتخابگر
   shot: async (id, w, h, step, sec = 5) => {
+    const E = await import('./earth.js'); await Promise.all([E.earthReady, E.lightReady]); if (MAKES?.some?.(m => m.id === id) || id.startsWith('make')) await (await import('./crafts/bench.js')).woodReady;
     const k = await fetchScene(id), V = VIEW[id] || [k.def.last], st = k.def.steps[step ?? V[0]], m = VIEW[id] ? BANDS.findIndex(b => b.live.some(l => l[0] === id)) : MOODS.indexOf('studio'); if (!st) return null;
     const hide = [...world.scene.children].filter(o => o === hero || o === on?.def.g); hide.forEach(o => { o.visible = false; });
     world.scene.add(k.def.g); k.def.g.visible = true; k.def.g.scale.setScalar(1); k.def.g.position.y = 0; k.s.step = step ?? V[0]; k.s.time = 0; k.target = st.val ?? null; for (let i = 0; i < sec * 30; i++) { T += 1 / 30; advance(k, 1 / 30, T); }

@@ -9,6 +9,7 @@
 - `js/story.js`: قصهٔ «نم‌نم»، قطرهٔ راوی: پیش‌درآمد، میان‌پردهٔ هر لایه، آغاز و پایان هر سفر
 - `js/nam.js`: خود نم‌نم؛ هر جا عنصر `data-nam` باشد آنجا می‌رود
 - `js/hum.js`: موسیقی و صدای محیط هر لایه، ساخته‌شده در مرورگر
+- `js/earth.js`: بافت طبیعی زمین، سنگ و پوست درخت، و نور محیط از عکس‌های ۳۶۰ درجهٔ Poly Haven؛ پرونده‌ها در `tex/`
 - `js/kit.js`: ابزار ساخت ماکت: `terrain`، `swarm`، `flow`، `loft` و ...
 - `js/models.js`: بارگذاری مدل‌های Blender و حرکت نرم آن‌ها: گام برداشتن با پای ثابت روی زمین، دم، گردن، پلک، بال و باله
 - `blender/*.py`: سازندهٔ همهٔ مدل‌ها (`creatures.py`، `fauna.py`، `props.py`) با ابزار مجسمه‌سازی `lib.py`؛ خروجی در `models/*.glb`
@@ -18,6 +19,7 @@
 - `js/world.js`: بوم تمام‌صفحه، آسمان زندهٔ هر لایه، نور، سایهٔ تماسی، عمق میدان و درخشش
 - `js/main.js`: صفحهٔ اصلی، جست‌وجو و پخش‌کننده با سه بخش قصه، آزمایشگاه و بیشتر بدان
 - `js/deep.js`: آزمایشگاه و دانستنی‌های هر سفر: مأموریت‌ها، نمودار، عددها و معنی نقطه‌های روی ماکت
+- `js/memory.js`: یادداشت مرورگر از دیده‌ها، کارهای تمام‌شده و جایی که هر سفر نیمه‌کاره مانده؛ `js/book.js`: «دفتر سفر نم‌نم»؛ `js/words.js`: واژه‌های روزمره و املاهای دیگر برای جست‌وجو
 - `js/links.js`: ۱۸۳ پیوند میان پدیده‌ها؛ `js/map.js`: نقشهٔ پیوندها (`#map`) و خوشهٔ حباب‌ها
 - `thumbs/steps/<سفر>-<شمارهٔ گام>.webp`: تصویرهای نوار فیلم؛ `await studio.shot('volcano', 320, 200, 0, 4)`
 - `js/workshop.js`: صفحهٔ «کارگاه نم‌نم» (`#workshop`) با صافی سن و نوع
@@ -36,5 +38,14 @@
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python blender/props.py -- /tmp house nopreview
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python blender/cards.py -- "$PWD/cards" 1000 32 0/1 clouds river
 ```
+
+گرفتن دوبارهٔ بافت، نور و مدل‌های Poly Haven (Blender باز باشد و افزونهٔ MCP آن با گزینهٔ Poly Haven وصل باشد؛ Python به numpy و Pillow نیاز دارد). کار در صحنه‌ای جدا انجام و بعد پاک می‌شود:
+
+```
+python3 blender/polyhaven.py fetch /tmp/polyhaven
+python3 blender/polyhaven.py bake /tmp/polyhaven
+```
+
+همهٔ این دارایی‌ها از [Poly Haven](https://polyhaven.com) و با مجوز CC0 هستند: بافت‌های `leafy_grass`، `coast_sand_01`، `snow_02`، `rock_face`، `brown_mud_02`، `bark_brown_02`، `mud_cracked_dry_03` و `wood_table_001`؛ نورهای `kloofendal_48d_partly_cloudy_puresky`، `forest_slope`، `belfast_sunset_puresky`، `quarry_01` و `artist_workshop`؛ مدل‌های `boulder_01` و `fern_02`.
 
 در `cards.py` عددها به‌ترتیب اندازهٔ تصویر، تعداد نمونه و بخش (مثلاً `0/3`) هستند؛ بدون نام، همهٔ کارت‌ها ساخته می‌شوند.

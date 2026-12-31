@@ -1,6 +1,6 @@
-import { THREE, terrain, swarm, forest, child, group, ball, mat, glow, noise, smooth, lerp, clamp, rnd, reseed, rumble, tone, Beast, scatter, lawn } from '../kit.js';
+import { THREE, terrain, swarm, forest, child, group, ball, mat, glow, noise, smooth, lerp, clamp, rnd, reseed, rumble, tone, Beast, scatter, ferns, lawn } from '../kit.js';
 
-export const needs = ['trex', 'coelo', 'trike', 'brachio', 'stego', 'ptero', 'bird', 'rock'];
+export const needs = ['trex', 'coelo', 'trike', 'brachio', 'stego', 'ptero', 'bird', 'rock', 'fern'];
 
 export default function dinosaurs() {
   reseed(17);
@@ -15,6 +15,7 @@ export default function dinosaurs() {
   plants(h1, 0, 7, 'palm', '#8a9a45', -1.6); plants(h2, -GAP, 46, 'pine', '#2f8a50', -1.7); plants(h2, -GAP, 8, 'palm', '#58b04c', -1); plants(h3, -2 * GAP, 24, 'round', '#4d9a4a', -1.7); plants(h3, -2 * GAP, 7, 'palm', '#6cbf4a', -1.2);
   g.add(scatter('rock', [[3.6, .1, 1.9, .3], [-3.7, .05, 2.4, .22], [-3.1, .1, -1.1, .4], [-GAP + 3.7, .1, 2.3, .28], [-GAP - 3.9, .1, -.4, .34], [-2 * GAP + 3.9, .1, 2.2, .3], [-2 * GAP - 3.8, .1, -1, .36], [-2 * GAP + 3.3, .05, 2.7, .16]], { rock: '#b98a6a' }, { vary: ['rock'] }));
   for (const [h, cx, c] of [[h1, 0, '#c9a24e'], [h2, -GAP, '#5fa544'], [h3, -2 * GAP, '#86b548']]) g.add(lawn((x, z) => h(x - cx, z), { x0: cx - 4.4, x1: cx + 4.4, z0: -2.2, z1: 3, n: cx ? 420 : 160, color: c }));
+  { const l = []; for (const [h, cx, n] of [[h2, -GAP, 26], [h3, -2 * GAP, 22]]) for (let i = 0; i < n; i++) { const a = i < n * .7, x = rnd(-4.3, 4.3), z = a ? rnd(-2.9, -1.3) : rnd(2.3, 2.9), s = a ? rnd(.7, 1.25) : rnd(.45, .75); if (a || Math.abs(x) > 2.2) l.push([x + cx, h(x, z) - .02, z, s]); } g.add(ferns(l)); }
   // هر جانور روی مسیر خودش راه می‌رود: مرکز، شعاع‌ها، فاز، تندی و صدا
   const beasts = [], add = (kind, s, hh, path, voice) => { const b = new Beast(kind); b.scale.setScalar(s); b.u = { ...path, h: hh, voice, s }; b.traverse(o => { o.userData.beast = b; }); beasts.push(b); g.add(b); b.u.a0 = beasts.length * 2.1; b.u.v1 = 0; return b; };
   const lab = [[.9, 1.25, .9, 'سلوفیسیس'], [1.75, .75, 2.2, 'اندازهٔ تو']], labT = [[0, 2.05, 0, 'تیرانوسور رکس'], [0, 1.6, 0, 'تریسراتوپس']], labB = [[-GAP - 1, 4.9, -.8, 'براکیوسور'], [0, 1.6, 0, 'استگوسور'], [-GAP - .4, .75, 2.2, 'اندازهٔ تو']];

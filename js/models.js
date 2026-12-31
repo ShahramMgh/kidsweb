@@ -3,36 +3,43 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { clock, GLNOISE } from './kit.js';
+import { EARTHGLSL, wireEarth } from './earth.js';
 
 const loader = new GLTFLoader(), store = new Map(), busy = new Map();
 export function loadModels(names) {
-  return Promise.all(names.filter(n => !store.has(n)).map(n => {
+  const pic = names.includes('fern') ? frondMap() : null;
+  return Promise.all([pic, ...names.filter(n => !store.has(n)).map(n => {
     if (!busy.has(n)) busy.set(n, loader.loadAsync(new URL(`../models/${n}.glb`, import.meta.url).href).then(g => { store.set(n, g.scene); }).finally(() => busy.delete(n)));
     return busy.get(n);
-  }));
+  })]);
 }
 const src = n => { const s = store.get(n); if (!s) throw new Error('model not loaded: ' + n); return s; };
 
 /* ---------- جنس‌ها ---------- */
 const CELL = 'float cell(vec3 p){vec3 i=floor(p),f=fract(p);float d=9.;for(int a=-1;a<2;a++)for(int b=-1;b<2;b++)for(int c=-1;c<2;c++){vec3 g=vec3(a,b,c);float h=h3(i+g);vec3 o=g+vec3(h,fract(h*57.3),fract(h*113.7))*.8-f;d=min(d,dot(o,o));}return sqrt(d);}';
-const SWAY = { leaf: [.035, .010], tentacle: [.10, .02], plant: [.03, .004], petal: [.03, .004] };
-const ROUGH = { hide: .62, fur: .95, gloss: .22, leaf: .7, wing: .6, coral: .72, bark: .9, rock: .88, roof: .7, wall: .85, hair: .5, shirt: .85, skin: .62, coat: .75, bone: .6, tentacle: .4 };
+const SWAY = { leaf: [.035, .010], frond: [.12, .012], tentacle: [.10, .02], plant: [.03, .004], petal: [.03, .004] };
+const ROUGH = { hide: .62, fur: .95, gloss: .22, leaf: .7, wing: .6, coral: .72, bark: .9, rock: .88, roof: .7, wall: .85, frond: .7, hair: .5, shirt: .85, skin: .62, coat: .75, bone: .6, tentacle: .4 };
+const REAL = { rock: [3, .8, .9], bark: [5, 1.5, 1] }; // جنس‌هایی که بافت Poly Haven می‌گیرند: [لایه، ریزی، شدت]
+let frond = null; // برگ بی‌عکس دیده نمی‌شود؛ پس عکسش همراه مدل بار می‌شود
+const frondMap = () => frond ||= new Promise(ok => { const t = new THREE.TextureLoader().load(new URL('../tex/fern.webp', import.meta.url).href, ok, undefined, () => ok(t)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; frondTex = t; });
+let frondTex = null;
 export function skinOf(kind, tint = '#ffffff', o = {}) {
-  const thin = kind === 'leaf' || kind === 'petal' || kind === 'wing', m = new THREE.MeshStandardMaterial({ color: tint, vertexColors: true, roughness: ROUGH[kind] ?? .75, envMapIntensity: kind === 'gloss' ? 1.5 : .9, side: thin ? THREE.DoubleSide : THREE.FrontSide, ...o }), sw = SWAY[kind];
+  if (kind === 'frond') { o = { map: (frondMap(), frondTex), alphaTest: .4, ...o }; tint = new THREE.Color(tint).multiplyScalar(2.6); }
+  const real = REAL[kind], thin = kind === 'frond' || kind === 'leaf' || kind === 'petal' || kind === 'wing', m = new THREE.MeshStandardMaterial({ color: tint, vertexColors: true, roughness: ROUGH[kind] ?? .75, envMapIntensity: kind === 'gloss' ? 1.5 : .9, side: thin ? THREE.DoubleSide : THREE.FrontSide, ...o }), sw = SWAY[kind];
   m.name = kind;
   m.onBeforeCompile = sh => {
-    sh.uniforms.uT = clock;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;uniform float uT;').replace('#include <begin_vertex>', `#include <begin_vertex>
-      vO=position;${sw ? `vec3 ip=modelMatrix[3].xyz;
+    sh.uniforms.uT = clock; if (real) wireEarth(sh);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;uniform float uT;' + (real ? 'varying vec3 vNo;' : '')).replace('#include <begin_vertex>', `#include <begin_vertex>
+      vO=position;${real ? 'vNo=normal;' : ''}${sw ? `vec3 ip=modelMatrix[3].xyz;
       #ifdef USE_INSTANCING
       ip+=instanceMatrix[3].xyz;
       #endif
       float hy=max(0.,position.y),g=.6+.4*sin(uT*.43+ip.x*.35);transformed.xz+=hy*hy*${sw[0].toFixed(3)}*g*vec2(sin(uT*1.25+ip.x*1.3+ip.z*.7),cos(uT*1.05+ip.z*1.4));transformed+=${sw[1].toFixed(3)}*hy*vec3(sin(uT*4.1+position.z*17.+ip.x),sin(uT*3.7+position.x*19.),cos(uT*4.4+position.y*15.));` : ''}`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;uniform float uT;' + GLNOISE + (kind === 'hide' ? CELL : ''))
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;uniform float uT;' + GLNOISE + (kind === 'hide' ? CELL : real ? EARTHGLSL : ''))
       .replace('#include <color_fragment>', `#include <color_fragment>
-        ${kind === 'hide' ? 'float ce=cell(vO*13.),nf=n3(vO*6.);diffuseColor.rgb*=.80+.20*smoothstep(.75,.25,ce)+.16*nf;' : kind === 'gloss' || kind === 'wing' ? '' : 'float nf=n3(vO*19.);diffuseColor.rgb*=.90+.18*nf;'}`)
+        ${kind === 'hide' ? 'float ce=cell(vO*13.),nf=n3(vO*6.);diffuseColor.rgb*=.80+.20*smoothstep(.75,.25,ce)+.16*nf;' : real ? `vec3 en=earthen(diffuseColor.rgb,vO,${real[1].toFixed(2)},${real[0].toFixed(1)},${real[2].toFixed(2)});` : kind === 'gloss' || kind === 'wing' ? '' : 'float nf=n3(vO*19.);diffuseColor.rgb*=.90+.18*nf;'}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        ${thin ? 'normal*=faceDirection;' : ''}${kind === 'hide' ? 'normal=bumpN(-vViewPosition,normal,-ce*.011+nf*.012,faceDirection);' : kind === 'rock' || kind === 'bark' ? 'normal=bumpN(-vViewPosition,normal,n3(vO*vec3(24.,9.,24.))*.012,faceDirection);' : ''}`)
+        ${thin ? 'normal*=faceDirection;' : ''}${kind === 'hide' ? 'normal=bumpN(-vViewPosition,normal,-ce*.011+nf*.012,faceDirection);' : kind === 'frond' ? 'normal=normalize(vNormal);' : real ? 'normal=normalize(normal+normalMatrix*en*1.2);' : ''}`)
       .replace('#include <opaque_fragment>', `${kind === 'hide' || kind === 'fur' || kind === 'skin' || kind === 'coat' ? 'float rl=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.);outgoingLight+=diffuseColor.rgb*rl*.55;' : ''}${thin && kind !== 'wing' ? 'outgoingLight+=diffuseColor.rgb*vec3(.10,.12,.03);' : ''}
         float mx=max(max(outgoingLight.r,outgoingLight.g),outgoingLight.b);if(mx>.6)outgoingLight*=(.6+.46*(1.-exp(-(mx-.6)/1.05)))/mx;
         #include <opaque_fragment>`);
@@ -134,6 +141,8 @@ const KIND = { pine: 'pine', palm: 'palm', round: 'tree' };
 export const forest = (list, color = '#3f9b57', kind = 'pine') => scatter(KIND[kind], list, { leaf: color });
 export function house(x, y, z, s = 1, wall = '#fff3dc', roof = '#e4572e') { const g = prop('house', { wall, roof }); g.position.set(x, y, z); g.scale.setScalar(s); return g; }
 export function child(shirt, x = 0, y = 0, z = 0, s = 1) { const g = new Child(shirt); g.position.set(x, y, z); g.scale.setScalar(s); return g; }
+/* سرخس واقعی: list مثل scatter */
+export const ferns = (list, tint = '#ffffff') => scatter('fern', list, { frond: tint }, { tilt: .25, vary: ['frond'] });
 /* چمن: دسته‌های علف روی زمین h(x,z)؛ ok(x,z,y) جاهای خالی را مشخص می‌کند */
 export function lawn(h, { x0 = -4.9, x1 = 4.9, z0 = -3.4, z1 = 3.4, n = 400, color = '#6fae48', size = 1, ok = () => true } = {}) {
   const at = []; for (let i = 0; i < n * 3 && at.length < n; i++) { const x = x0 + (x1 - x0) * hash(i, 11.3), z = z0 + (z1 - z0) * hash(i, 27.9), y = h(x, z), k = hash(Math.floor(x * 1.3) + 40, Math.floor(z * 1.3) + 70); if (k > .3 && ok(x, z, y)) at.push([x, y - .01, z, size * (.55 + .75 * hash(i, 5.1)) * (.6 + .6 * k)]); }

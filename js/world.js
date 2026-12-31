@@ -4,6 +4,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { lightMap, lightReady } from './earth.js';
 import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 
 export const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -98,7 +99,8 @@ export function makeWorld(host) {
   gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap; gl.localClippingEnabled = true; gl.toneMapping = THREE.NoToneMapping;
   const pm = new THREE.PMREMGenerator(gl), envs = [], dome = new THREE.Scene(), D = { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, c: { value: new THREE.Color() }, s: { value: new THREE.Color() } };
   dome.add(new THREE.Mesh(new THREE.SphereGeometry(10, 48, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: D, vertexShader: 'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform vec3 a,b,c,s;varying vec3 vP;void main(){vec3 d=normalize(vP);vec3 k=d.y>0.?mix(b,a,smoothstep(0.,.75,d.y)):mix(b*.8,c,smoothstep(0.,.35,-d.y));k*=1.15;k+=s*(smoothstep(.80,.97,dot(d,normalize(vec3(-.5,.75,.6))))*9.+smoothstep(.90,.98,dot(d,normalize(vec3(.85,.35,-.3))))*3.);gl_FragColor=vec4(k,1.);}' })));
-  const envOf = k => { if (!envs[k]) { const L = LIGHT[k]; D.a.value.set(L[0]); D.b.value.set(L[1]); D.c.value.set(L[2]); D.s.value.set(L[3]); envs[k] = pm.fromScene(dome, .03).texture; } return envs[k]; };
+  const envOf = k => { if (!envs[k]) { const L = LIGHT[k]; D.a.value.set(L[0]); D.b.value.set(L[1]); D.c.value.set(L[2]); D.s.value.set(L[3]); const c = i => new THREE.Color(L[i]), lum = c => .2126 * c.r + .7152 * c.g + .0722 * c.b, real = lightMap(k, (lum(c(0)) * .55 + lum(c(1)) * .45) * 1.15 + .12, c(2)); envs[k] = real ? pm.fromEquirectangular(real).texture : pm.fromScene(dome, .03).texture; real?.dispose(); } return envs[k]; };
+  lightReady.then(() => { envs.length = 0; if (mood >= 0) scene.environment = envOf(mood); });
   const hemi = new THREE.HemisphereLight('#dcecff', '#b98a6c', .8), key = new THREE.DirectionalLight('#ffe6bf', 3.3), rimL = new THREE.DirectionalLight('#9cc8ff', 1.5);
   rimL.position.set(7, 5, -9); key.castShadow = true; key.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048); key.shadow.bias = -.0005; key.shadow.normalBias = .035; Object.assign(key.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 44 });
   scene.add(hemi, key, key.target, rimL);
