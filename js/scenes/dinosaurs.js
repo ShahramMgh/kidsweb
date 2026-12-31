@@ -18,7 +18,7 @@ export default function dinosaurs() {
   // هر جانور روی مسیر خودش راه می‌رود: مرکز، شعاع‌ها، فاز، تندی و صدا
   const beasts = [], add = (kind, s, hh, path, voice) => { const b = new Beast(kind); b.scale.setScalar(s); b.u = { ...path, h: hh, voice, s }; b.traverse(o => { o.userData.beast = b; }); beasts.push(b); g.add(b); b.u.a0 = beasts.length * 2.1; b.u.v1 = 0; return b; };
   const lab = [[.9, 1.25, .9, 'سلوفیسیس'], [1.75, .75, 2.2, 'اندازهٔ تو']], labT = [[0, 2.05, 0, 'تیرانوسور رکس'], [0, 1.6, 0, 'تریسراتوپس']], labB = [[-GAP - 1, 4.9, -.8, 'براکیوسور'], [0, 1.6, 0, 'استگوسور'], [-GAP - .4, .75, 2.2, 'اندازهٔ تو']];
-  add('coelo', .36, h1, { cx: -.1, cz: 0, rx: 2.9, rz: 1.25, a: 1.2, v: 1.05, dir: 1, tag: lab[0], up: 1.3 }, 420); add('coelo', .31, h1, { cx: -.1, cz: 0, rx: 2.7, rz: 1.1, a: -.4, v: 1, dir: 1 }, 460); add('coelo', .28, h1, { cx: 0, cz: .05, rx: 2.95, rz: 1.35, a: 3.5, v: 1, dir: 1 }, 480);
+  add('coelo', .36, h1, { cx: -.1, cz: 0, rx: 2.3, rz: 1.25, a: 1.2, v: 1.05, dir: 1, tag: lab[0], up: 1.3 }, 420); add('coelo', .31, h1, { cx: -.1, cz: 0, rx: 2.1, rz: 1.1, a: -.4, v: 1, dir: 1 }, 460); add('coelo', .28, h1, { cx: 0, cz: .05, rx: 2.35, rz: 1.35, a: 3.5, v: 1, dir: 1 }, 480);
   add('brachio', .62, h2, { cx: -GAP + 1, cz: -.7, ry: Math.PI + .2, browse: 1 }, 90); add('stego', .42, h2, { cx: -GAP - 1.6, cz: 1.35, rx: 1.7, rz: .8, a: .6, v: .3, dir: -1, tag: labB[1], up: 1.45 }, 160);
   const T = add('trex', .52, h3, { cx: -2 * GAP, cz: .35, rx: 2.35, rz: 1.25, a: .3, v: .42, dir: 1, tag: labT[0], up: 1.95 }, 70), K = add('trike', .5, h3, { cx: -2 * GAP, cz: .35, rx: 2.35, rz: 1.25, a: .3 + Math.PI, v: .42, dir: 1, tag: labT[1], up: 1.6 }, 130);
   T.u.foe = K; K.u.foe = T;

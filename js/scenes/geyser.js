@@ -1,4 +1,4 @@
-import { THREE, terrain, swarm, flow, forest, ball, cyl, glow, mat, group, mesh, box, noise, smooth, lerp, clamp, rnd, reseed, rumble, fa } from '../kit.js';
+import { THREE, terrain, swarm, flow, forest, ball, cyl, glow, mat, group, mesh, box, noise, smooth, lerp, clamp, rnd, reseed, rumble, fa, lawn } from '../kit.js';
 
 export default function geyser() {
   reseed(29);
@@ -6,7 +6,7 @@ export default function geyser() {
   const h = (x, z) => { const r = Math.hypot(x, z), p = Math.hypot(x - PX, z - PZ); return .2 + .75 * Math.exp(-(r * r) / .5) - .3 * Math.exp(-(r * r) / .03) + .07 * noise(x, z) * smooth(1.2, 2, p) - .34 * smooth(1.5, .6, p) + 1.6 * smooth(-2, -4, z) * (1 + .5 * noise(x * .7, 2)); };
   const color = (x, z, y) => { const p = Math.hypot(x - PX, z - PZ) + .09 * noise(x * 5, z * 5), r = Math.hypot(x, z); if (p < .75) return '#1c7fc9'; if (p < .95) return '#27b3c4'; if (p < 1.1) return '#74c95a'; if (p < 1.3) return '#ffd23e'; if (p < 1.55) return '#f58a2a'; if (p < 1.75) return '#c85a30'; if (r < 1.1) return '#f4e6cf'; return y > 1 ? '#5a9a4c' : noise(x * 1.5, z * 1.5) > .1 ? '#a9c465' : '#dccb95'; };
   const o = { h, color, base: -3.6, layers: [['#d8b98a', 1], ['#a9764a', .9], ['#8a6158', .68], ['#6a4450', .42]], wiggle: .1 };
-  g.add(terrain({ ...o, z0: -4, z1: 0, nx: 60, nz: 26 }), terrain({ ...o, x1: 0, z0: 0, z1: 4, nx: 44, nz: 36 }));
+  g.add(terrain({ ...o, z0: -4, z1: 0, nx: 60, nz: 26 }), terrain({ ...o, x1: 0, z0: 0, z1: 4, nx: 44, nz: 36 }), lawn(h, { z0: -3.9, z1: 3.9, n: 260, color: '#8fae55', size: .6, ok: (x, z, y) => (z < 0 || x < -.1) && Math.hypot(x - PX, z - PZ) > 1.95 && Math.hypot(x, z) > 1.3 && (y > 1 || noise(x * 1.5, z * 1.5) > .1) }));
   const hot = mat('#ff6a1f', { emissive: '#ff4a10', emissiveIntensity: .9 }), magma = ball(1, hot, 1.1, -3.45, 1.1, 3); magma.scale.set(3, .62, 3); g.add(magma);
   const clip = ball(1, hot, 0, -3.35, 0, 3); clip.scale.set(2.2, .5, 2.2); g.add(clip); magma.visible = false;
   const wm = mat('#2f9fe0', { emissive: '#ff5a2a', emissiveIntensity: 0, roughness: .35 });

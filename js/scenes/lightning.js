@@ -1,9 +1,9 @@
-import { THREE, terrain, house, forest, group, box, cyl, ball, glow, mat, swarm, mesh, noise, smooth, lerp, clamp, rnd, reseed, rumble, tone, fa, child, beam } from '../kit.js';
+import { THREE, terrain, house, forest, group, box, cyl, ball, glow, mat, swarm, mesh, noise, smooth, lerp, clamp, rnd, reseed, rumble, tone, fa, child, beam, lawn } from '../kit.js';
 
 export default function lightning() {
   reseed(79);
   const g = group(), h = (x, z) => .15 + .1 * noise(x * .8, z * .8) + .9 * smooth(-1.8, -3.6, z) * (1 + .5 * noise(x * .7, 5));
-  g.add(terrain({ h, base: -1.3, color: (x, z, y) => y > .8 ? '#5a9a4c' : noise(x * 1.5, z * 1.5) > 0 ? '#78b04c' : '#689f44', layers: [['#7b5236', 1], ['#a9764a', .74], ['#6d5a68', .4]] }));
+  g.add(terrain({ h, base: -1.3, color: (x, z, y) => y > .8 ? '#5a9a4c' : noise(x * 1.5, z * 1.5) > 0 ? '#78b04c' : '#689f44', layers: [['#7b5236', 1], ['#a9764a', .74], ['#6d5a68', .4]] }), lawn(h, { n: 480, color: '#6aa344', size: .7 }));
   for (const [x, z, c] of [[-3.6, .6, '#e4572e'], [-2.4, 2.2, '#3f7fbf'], [2.4, 2.3, '#e4a12e'], [3.8, .8, '#8d5fb0']]) g.add(house(x, h(x, z), z, 1.05, '#fff3dc', c));
   const tower = group(box(.95, 2.1, .95, '#d9c4b0', 0, 1.05, 0), cyl(.03, .04, .8, '#e8e8f0', 0, 2.5, 0, 6)); for (let i = 0; i < 5; i++) tower.add(box(.97, .17, .65, '#ffdf7a', 0, .35 + i * .37, 0), box(.65, .17, .97, '#ffdf7a', 0, .35 + i * .37, 0)); tower.position.set(0, .15, .2); g.add(tower);
   const wire = beam([.5, 2.2, .7], [.5, .1, .7], .025, glow('#ffe14a')); g.add(wire);

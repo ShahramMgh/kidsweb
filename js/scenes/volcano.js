@@ -1,4 +1,4 @@
-import { THREE, terrain, swarm, stream, forest, ball, cyl, glow, mat, group, mesh, noise, smooth, lerp, clamp, rnd, reseed, rumble, fa } from '../kit.js';
+import { THREE, terrain, swarm, stream, forest, ball, cyl, glow, mat, group, mesh, noise, smooth, lerp, clamp, rnd, reseed, rumble, fa, lawn } from '../kit.js';
 
 export default function volcano() {
   reseed(11);
@@ -17,7 +17,7 @@ export default function volcano() {
   };
   const layers = [['#5b4034', 1], ['#8d5a41', .86], ['#b8734a', .68], ['#7a4a45', .5], ['#5a3640', .27]];
   const o = { h, color, layers, base: -3.4, wiggle: .14 };
-  g.add(terrain({ ...o, z0: -4, z1: 0, nx: 60, nz: 26 }), terrain({ ...o, x0: -5, x1: 0, z0: 0, z1: 4, nx: 30, nz: 26 }));
+  g.add(terrain({ ...o, z0: -4, z1: 0, nx: 60, nz: 26 }), terrain({ ...o, x0: -5, x1: 0, z0: 0, z1: 4, nx: 30, nz: 26 }), lawn(h, { z0: -3.9, z1: 3.9, n: 460, color: '#6fae48', size: .6, ok: (x, z, y) => y < .7 && (z < 0 || x < -.1) }));
 
   const magma = mat('#ff6a1f', { emissive: '#ff4a10', emissiveIntensity: .85, roughness: .6 });
   const chamber = ball(1, magma, 0, -2.05, 0, 3); chamber.scale.set(1.75, .8, 1.75);

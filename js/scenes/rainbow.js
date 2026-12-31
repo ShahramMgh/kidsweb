@@ -1,10 +1,13 @@
-import { THREE, terrain, forest, house, child, cloud, group, ball, cone, glow, mat, mesh, swarm, flow, beam, noise, smooth, lerp, clamp, rnd, reseed, fa } from '../kit.js';
+import { THREE, terrain, forest, house, child, cloud, group, ball, cone, glow, mat, mesh, swarm, flow, beam, noise, smooth, lerp, clamp, rnd, reseed, fa, lawn, scatter } from '../kit.js';
+
+export const needs = ['flower'];
 
 const COLORS = ['#e5383b', '#ff8a1f', '#ffd52e', '#3fb04c', '#2f8fe0', '#3f4fc0', '#8a4fc9'];
 export default function rainbow() {
   reseed(83);
   const g = group(), h = (x, z) => .15 + .12 * noise(x * .7, z * .7) + .7 * smooth(2.4, 3.5, Math.abs(z)) * smooth(1, -3, x) * (1 + noise(x, z * .5));
-  g.add(terrain({ h, base: -1.2, color: (x, z) => noise(x * 1.5, z * 1.5) > 0 ? '#84bf52' : '#72b048', layers: [['#7b5236', 1], ['#a9764a', .72], ['#6d5a68', .36]] }));
+  g.add(terrain({ h, base: -1.2, color: (x, z) => noise(x * 1.5, z * 1.5) > 0 ? '#84bf52' : '#72b048', layers: [['#7b5236', 1], ['#a9764a', .72], ['#6d5a68', .36]] }), lawn(h, { n: 520, color: '#7ab648', size: .75 }));
+  { const at = []; for (let i = 0; i < 40; i++) { const x = rnd(-4.7, 4.7), z = rnd(-.4, 3.3); at.push([x, h(x, z), z, rnd(.5, .85)]); } g.add(scatter('flower', at, {}, { vary: ['petal'], colors: ['#ff8fb4', '#ffd84a', '#ffffff', '#b48cf0'], tilt: .3 })); }
   const tr = []; for (let i = 0; i < 30; i++) { const x = rnd(-4.7, 1), z = rnd(2, 3.3) * (i % 2 ? 1 : -1); tr.push([x, h(x, z), z, rnd(.5, .9)]); } g.add(forest(tr, '#3f9b57', 'round'), house(-1.4, h(-1.4, 1.1), 1.1, .95));
   const kid = child('#e4572e', 3.3, h(3.3, 0), 0, 1.5); kid.rotation.y = -Math.PI / 2; g.add(kid);
   const sun = ball(.6, glow('#ffc928'), 0, 0, 0, 3); sun.castShadow = false; g.add(sun);

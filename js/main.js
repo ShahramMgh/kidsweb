@@ -3,11 +3,11 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { makeWorld, calm } from './world.js';
 import { cutGlobe } from './globe.js';
 import { BANDS, LIVE, TOTAL } from './catalog.js';
-import { art } from './art.js';
 
 const $ = id => document.getElementById(id), B = document.body;
 const store = { get: () => { try { return JSON.parse(localStorage.getItem('zir-o-ru') || '[]'); } catch { return []; } }, add: id => { try { localStorage.setItem('zir-o-ru', JSON.stringify([...new Set([...store.get(), id])])); } catch { /* بدون حافظه هم کار می‌کند */ } } };
-const ITEMS = BANDS.flatMap(b => b.items.map(([id, name, a, text]) => ({ id, name, art: a, text, band: b })));
+const picture = (id, alt = '') => `<img src="cards/${id}.webp" width="640" height="640" alt="${alt}" loading="lazy" decoding="async">`;
+const ITEMS = BANDS.flatMap(b => b.items.map(([id, name, text]) => ({ id, name, text, band: b })));
 const phone = () => innerWidth <= 820;
 
 /* قاب نمایش هر ماکت در صفحهٔ اول: گام، جای دوربین، نقطهٔ نگاه */
@@ -29,7 +29,7 @@ $('bands').innerHTML = BANDS.map(b => `<section class="band ${b.id}" id="${b.id}
     <ul class="picks">${b.live.map(([id, name]) => `<li><button type="button" data-pick="${id}" aria-label="${name}"><img src="thumbs/${id}.webp" alt="" loading="lazy" width="640" height="440"></button></li>`).join('')}</ul>
   </div>
   <div class="shelf"><div class="shelf-head"><h3>باز هم در ${b.id === 'time' ? 'دل زمان' : b.name}</h3><button class="round" type="button" data-roll="1" aria-label="کارت‌های قبلی">${ARROW('M9.500 5.500L16 12L9.500 18.500')}</button><button class="round" type="button" data-roll="-1" aria-label="کارت‌های بعدی">${ARROW('M14.500 5.500L8 12L14.500 18.500')}</button></div>
-  <ul class="track">${b.items.map(([id, name, a]) => `<li><a class="tile" href="#${id}">${art(a).replace('<svg', '<svg preserveAspectRatio="xMidYMid slice"')}<b>${name}</b></a></li>`).join('')}</ul></div></section>`).join('');
+  <ul class="track">${b.items.map(([id, name]) => `<li><a class="tile" href="#${id}">${picture(id)}<b>${name}</b></a></li>`).join('')}</ul></div></section>`).join('');
 const stages = BANDS.map(b => ({ band: b, el: document.querySelector(`[data-stage="${b.id}"]`), i: 0, yaw: 0, vy: 0 }));
 function pick(st, i, instant) {
   st.i = (i + st.band.live.length) % st.band.live.length; const [id, name, hook] = st.band.live[st.i], f = st.el.querySelector('.feature');
@@ -66,7 +66,7 @@ const norm = s => s.replace(/[\u200c\s]/g, '').replace(/ي/g, 'ی').replace(/ك/
 function find() {
   const q = norm($('q').value);
   $('found').innerHTML = BANDS.map(b => {
-    const li = [...b.live.map(([id, name]) => [id, name, `<img src="thumbs/${id}.webp" alt="" loading="lazy">`, 1]), ...b.items.map(([id, name, a]) => [id, name, art(a)])].filter(i => !q || norm(i[1]).includes(q));
+    const li = [...b.live.map(([id, name]) => [id, name, `<img src="thumbs/${id}.webp" alt="" loading="lazy">`, 1]), ...b.items.map(([id, name]) => [id, name, picture(id)])].filter(i => !q || norm(i[1]).includes(q));
     return li.length ? `<section class="${b.id}"><h3>${b.name}</h3><ul>${li.map(([id, name, pic, d]) => `<li><a href="#${id}"${d ? ' class="is3d"' : ''}>${pic}${name}</a></li>`).join('')}</ul></section>` : '';
   }).join('') || '<p class="none">چیزی با این نام پیدا نشد. نام کوتاه‌تری بنویس، مثل «باران».</p>';
 }
@@ -83,7 +83,7 @@ const hush = () => self.speechSynthesis?.cancel();
 
 /* ---------- کارت پدیده ---------- */
 let cur = null; const quiet = h => { history.replaceState(null, '', '#' + h); };
-function openCard(i) { cur = i; $('card').className = i.band.id; $('cardArt').className = 'lit'; $('cardArt').innerHTML = art(i.art).replace('<svg', '<svg preserveAspectRatio="xMidYMid slice"'); $('cardName').textContent = i.name; $('cardText').textContent = i.text; if (!$('card').open) $('card').showModal(); }
+function openCard(i) { cur = i; $('card').className = i.band.id; $('cardArt').innerHTML = picture(i.id, i.name).replace('lazy', 'eager'); $('cardName').textContent = i.name; $('cardText').textContent = i.text; if (!$('card').open) $('card').showModal(); }
 const turn = d => { hush(); const n = ITEMS[(ITEMS.indexOf(cur) + d + ITEMS.length) % ITEMS.length]; quiet(n.id); openCard(n); };
 $('cardNext').onclick = () => turn(1); $('cardPrev').onclick = () => turn(-1); $('cardSay').onclick = () => say(cur.name + '. ' + cur.text); $('cardClose').onclick = () => $('card').close();
 $('card').addEventListener('click', e => { if (e.target === $('card')) $('card').close(); });

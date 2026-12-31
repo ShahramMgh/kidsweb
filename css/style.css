@@ -98,11 +98,10 @@ svg{display:block}
 .track li{flex:0 0 232px;scroll-snap-align:start}
 .tile{--rx:0deg;--ry:0deg;--mx:30%;--my:20%;position:relative;display:block;height:300px;border-radius:26px;overflow:hidden;isolation:isolate;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .5s var(--ease),box-shadow .5s;box-shadow:0 24px 50px -22px rgb(0 0 0/.75);background:#111}
 .tile:hover{transition-duration:.12s,.5s;box-shadow:0 34px 70px -20px rgb(0 0 0/.9)}
-.tile svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .9s var(--ease)}
-.tile:hover svg{transform:scale(1.090)}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}
+.tile:hover img{transform:scale(1.090)}
 .tile::before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(circle at var(--mx) var(--my),rgb(255 255 255/.26),rgb(255 255 255/0) 44%),linear-gradient(rgb(6 6 26/0) 56%,rgb(6 6 26/.88) 98%);mix-blend-mode:normal}
 .tile b{position:absolute;z-index:2;inset:auto 20px 16px;font-weight:800;font-size:20px;line-height:1.45}
-.lit svg>*:not(:first-child){filter:url(#clay)}
 
 .corezone{min-height:115svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;padding:16vh var(--pad) 40px;color:#2c0b03}
 .corezone h2{font-size:clamp(46px,7.200vw,124px)}
@@ -164,7 +163,8 @@ dialog[open]{animation:pop .7s var(--ease)}dialog[open]::backdrop{animation:fade
 #card{width:min(1000px,calc(100vw - 40px));margin:auto;border-radius:36px;background:rgb(var(--deepc));overflow:hidden;box-shadow:0 60px 140px -30px #000}
 .card-in{display:grid;grid-template-columns:1.1fr 1fr;min-height:min(560px,80dvh)}
 #cardArt{position:relative;overflow:hidden}
-#cardArt svg{position:absolute;inset:0;width:100%;height:100%}
+#cardArt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{from{transform:scale(1.02)}to{transform:scale(1.1) translateX(-1.5%)}}
 #cardArt::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 25% 15%,rgb(255 255 255/.28),rgb(255 255 255/0) 50%),linear-gradient(to right,rgb(var(--deepc)),rgb(var(--deepc)/0) 30%)}
 .card-copy{display:flex;flex-direction:column;justify-content:center;gap:18px;padding:70px 40px 40px}
 .card-copy h2{font-size:clamp(34px,3.800vw,56px)}.card-copy p{font-size:19px;line-height:2.050}
@@ -183,7 +183,7 @@ dialog[open]{animation:pop .7s var(--ease)}dialog[open]::backdrop{animation:fade
 #found li{break-inside:avoid}
 #found a{display:flex;align-items:center;gap:12px;min-height:46px;font-weight:600;font-size:18px;line-height:1.5;padding:4px 0;transition:color .15s,transform .4s var(--ease)}
 #found a:hover,#found a:focus-visible{color:var(--hi);transform:translateX(-8px)}
-#found img,#found svg{flex:none;width:38px;height:38px;border-radius:12px;object-fit:cover}
+#found img{flex:none;width:38px;height:38px;border-radius:12px;object-fit:cover}
 #found .is3d{font-weight:900}#found .none{font-size:20px;padding:30px 0}
 
 @media(min-width:1000px){.stage,.hero-text,.shelf-head{margin-inline-end:0}.shelf-head{padding-inline-end:96px}}

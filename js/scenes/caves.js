@@ -1,4 +1,4 @@
-import { THREE, terrain, swarm, flow, forest, group, ball, cyl, cone, mesh, mat, glow, child, noise, smooth, lerp, clamp, rnd, reseed, tone, fa } from '../kit.js';
+import { THREE, terrain, swarm, flow, forest, group, ball, cyl, cone, mesh, mat, glow, child, noise, smooth, lerp, clamp, rnd, reseed, tone, fa, lawn } from '../kit.js';
 
 export default function caves() {
   reseed(127);
@@ -10,7 +10,7 @@ export default function caves() {
   const low = terrain({ z0: -3, z1: 1.2, nx: 66, nz: 30, base: -3.6, h: floorY, color: (x, z) => noise(x * 2, z * 2) > 0 ? '#c79f74' : '#b98f66', layers: [[rockC[1], 1], [rockC[3], (x, z, y) => Math.min(y, -1.75 + .07 * noise(x, 2))], [rockC[0], (x, z, y) => Math.min(y, -2.3 + .07 * noise(x, 5))], ['#8a6a5a', (x, z, y) => Math.min(y, -2.95 + .07 * noise(x, 9))]] });
   // سقف: همان ابزار زمین، وارونه
   const roof = terrain({ z0: -3, z1: 1.2, nx: 66, nz: 30, base: -TOP, h: (x, z) => -Math.min(ceilY(x, z), TOP - .35), color: (x, z) => noise(x * 2, z * 2) > 0 ? '#d3ad80' : '#c49a6e', layers: [[rockC[1], 1], [rockC[2], (x, z, y) => Math.min(y, .25 + .07 * noise(x, 3))], [rockC[0], (x, z, y) => Math.min(y, -.45 + .07 * noise(x, 6))], [rockC[3], (x, z, y) => Math.min(y, -1.15 + .06 * noise(x, 8))]] }); roof.scale.y = -1;
-  const soil = (x, z) => TOP + .22 + .1 * noise(x * .9, z * .9), top = terrain({ z0: -3, z1: 1.2, nx: 50, nz: 22, base: TOP - .01, h: soil, color: (x, z) => noise(x * 1.6, z * 1.6) > 0 ? '#7db84d' : '#69a845', layers: [['#7b5236', 1]] }); g.add(low, roof, top);
+  const soil = (x, z) => TOP + .22 + .1 * noise(x * .9, z * .9), top = terrain({ z0: -3, z1: 1.2, nx: 50, nz: 22, base: TOP - .01, h: soil, color: (x, z) => noise(x * 1.6, z * 1.6) > 0 ? '#7db84d' : '#69a845', layers: [['#7b5236', 1]] }); g.add(low, roof, top, lawn(soil, { z0: -2.9, z1: 1.1, n: 300, color: '#6cab48', size: .6 }));
   const tr = []; for (let i = 0; i < 28; i++) { const x = rnd(-4.7, 4.7), z = rnd(-2.8, .9); tr.push([x, soil(x, z), z, rnd(.45, .85)]); } g.add(forest(tr, '#3f9b57', 'round'));
   const water = terrain({ x0: -4.2, x1: 4.6, z0: -2.8, z1: 1.19, nx: 26, nz: 12, base: -3, h: (x, z) => wy + .015 * Math.sin(x * 5 + tt * 2) + .015 * Math.sin(z * 5 + tt), color: () => '#4bb7e0', layers: [['#3aa3d2', 1]], material: { transparent: true, opacity: .72, roughness: .15 } });
   g.add(water);

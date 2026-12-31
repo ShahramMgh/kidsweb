@@ -1,0 +1,122 @@
+space/day-night | bg:#171c4d ; globe:32,32,18 ; p:#0b0f33aa,M32 14A18 18 0 0 1 32 50A24 24 0 0 0 32 14Z ; sun:4,32,8
+space/lunar-eclipse | bg:#171c4d ; stars:12 ; ball:32,32,16,#b8452f ; ball:26,27,4,#93321f ; ball:38,38,5,#93321f
+space/meteor | bg:#171c4d ; stars:14 ; trail:60,2,30,29,3.4,#ffb84a ; rock:28,31,.55,#7a5a50 ; trail:64,28,45,43,1.5,#fff ; trail:36,2,14,22,1.6,#ffa02e
+space/comet | bg:#171c4d ; stars:12 ; p:#8fd3ff88,M18 44L60 6L52 26Z ; p:#ffffff99,M18 44L58 14L48 24Z ; ball:18,44,7,#e8f6ff
+space/aurora | bg:#171c4d ; stars:10 ; p:#3fe0a099,M4 40C14 10 22 34 32 14S52 26 62 6V26C52 44 44 32 34 38S16 44 4 56Z ; p:#a77be088,M4 34C14 6 22 28 32 8S52 20 62 0V8C52 28 42 20 33 26S14 34 4 44Z ; ground:56,#e8f6ff
+space/solar-storm | bg:#171c4d ; ball:4,32,22,#ffa02e ; ball:4,32,17,#ffd23e ; line:#ff6a1f,4,M22 20C40 8 42 30 26 32 ; arrow:46,44,20,#ffd23e,1 ; globe:55,20,5
+space/asteroid | bg:#171c4d ; stars:8 ; ground:48,#8a5a41 ; ball:26,55,15,#6e4238,4.500 ; ball:26,55,11,#3a2430,3 ; trail:62,2,37,28,6,#ff8a2a ; rock:35,31,1.250,#7a5a50 ; lamp:34,38,#ff8a3a,60
+space/earth-birth | bg:#171c4d ; ball:32,34,14,#ff6a1f ; ball:28,30,6,#ffc23d ; rock:10,14,.700 ; rock:52,18,.800 ; rock:52,50,.600 ; rock:12,50,.700 ; stars:8
+space/moon-birth | bg:#171c4d ; ball:26,34,14,#c9502a ; ball:46,18,7,#ffa02e ; line:#ffd23e,2,M36 26L42 21 ; rock:50,38,.400 ; rock:42,48,.500 ; stars:9
+space/satellite-gravity | bg:#171c4d ; stars:8 ; globe:32,34,13 ; line:#8e95e8,1.500,M8 34A24 11 0 1 0 56 34A24 11 0 1 0 8 34 ; ball:54,28,4,#e4e0da ; arrow:32,10,90,#ffd23e,.800
+sky/thunder | bg:#5f7391 ; cloud:22,20,1,#3f4a63 ; bolt:20,42,.900 ; line:#fff,2.500,M36 34Q42 42 36 50 ; line:#fff,2.500,M43 30Q52 42 43 54 ; line:#fff,2.500,M50 26Q62 42 50 58
+sky/clouds | bg:#7cc8ee ; line:#fff,2,M8 10Q18 6 28 10M20 15Q30 11 42 15 ; cloud:44,28,.700 ; cloud:22,42,1.200 ; p:#e6eef5,M0 56H64V64H0Z
+sky/fog | bg:#b9c9d6 ; pine:18,38,1.300,#6d8a8f ; pine:46,40,1.100,#7f9aa0 ; line:#ffffffcc,5,M4 36H44 ; line:#ffffffcc,5,M20 46H60 ; line:#ffffffcc,5,M6 56H50
+sky/dew | bg:#a9dcc0 ; leaf:32,34,2.300,#4fa84a,60 ; drop:24,30,.800,#e8f6ff ; drop:38,36,1.100,#e8f6ff
+sky/frost | bg:#5aa0cf ; line:#fff,2.500,M8 58C20 44 26 30 24 8M22 24L12 16M23 32L36 22M19 42L8 34M17 46L32 40 ; flake:46,42,1.100
+sky/snowflake | bg:#3f7fbf ; flake:32,32,3
+sky/hail | bg:#5f7391 ; cloud:32,16,1.300,#3f4a63 ; ball:16,40,4,#fff ; ball:30,50,5,#fff ; ball:44,38,4.500,#fff ; ball:52,54,3.500,#fff
+sky/wind | bg:#7cc8ee ; line:#fff,4,M6 24H40A7 7 0 1 0 33 17 ; line:#fff,4,M6 36H52 ; line:#fff,4,M6 46H36A7 7 0 1 1 29 53
+sky/sea-breeze | bg:#7cc8ee ; p:#f0d38a,M34 44L64 36V64H34Z ; wave:48,#1b86b8,2 ; arrow:28,34,0,#fff,1.300 ; arrow:36,14,180,#ff8a2a,1.300 ; sun:56,8,6
+sky/monsoon | bg:#6f8f8a ; cloud:20,14,1,#4a5a66 ; cloud:44,16,1.100,#3f4a56 ; rain:12,28,8 ; rain:15,40,7 ; ground:56,#3f9b57
+sky/hurricane | bg:#1b86b8 ; spiral:32,31,1.700,#fff,5 ; ball:32,32,3,#0a4467
+sky/dust-storm | bg:#f0c98a ; ball:14,44,16,#c98f4e ; ball:30,34,18,#d6a05c ; ball:50,44,18,#c98f4e ; ground:56,#b57a3c ; line:#fff3dc,2,M6 20H26M40 14H60
+sky/heatwave | bg:#ff9a4a ; sun:32,20,10 ; line:#c9402a,3,M14 58C10 52 18 48 14 42 ; line:#c9402a,3,M32 58C28 52 36 48 32 42 ; line:#c9402a,3,M50 58C46 52 54 48 50 42
+sky/blizzard | bg:#8fa9c4 ; line:#fff,3,M4 16H36M20 28H60M6 42H40 ; flake:48,14,.800 ; flake:14,30,.700 ; flake:50,42,.900 ; ground:54,#fff
+sky/freezing-rain | bg:#7f97b5 ; line:#5b3a29,4,M4 26Q32 18 62 28 ; p:#e8f6ff,M10 26L13 46L16 25ZM24 23L27 50L31 22ZM40 23L43 42L46 24ZM52 25L54 38L57 26Z
+sky/sun-halo | bg:#7cc8ee ; ball:32,32,24,#ffffff66 ; ball:32,32,21,#7cc8ee ; ball:32,32,8,#fff3b0 ; ball:9,32,2.500,#ffd9a0 ; ball:55,32,2.500,#ffd9a0
+sky/mirage | bg:#ffe2a0 ; sun:46,11,7,#ffb52e ; ground:33,#e3b56c ; p:#6cc4ee,M8 45Q32 37 56 45Q32 53 8 45Z ; m:palm,18,40,2.100,0,1,leaf=#4fa84a ; m:palm,45,39,1.700,90,1,leaf=#4fa84a ; m:rock,58,56,.350,20,0,rock=#c08a55
+sky/blue-sky | bg:#3f9fe0 ; sun:52,10,7 ; line:#cfeaff,2,M46 16L30 30L36 44M30 30L14 26M30 30L20 48 ; ball:30,30,3,#fff ; ground:57,#5da544
+sky/sunset | bg:#ff8a4a ; flat:0,#c9507a,14 ; flat:14,#f06a4a,26 ; ball:32,42,12,#ffe27a ; wave:46,#7a3a5c,2
+sky/jet-stream | bg:#7cc8ee ; globe:32,34,20 ; line:#fff,4,M8 22Q18 12 26 22T44 22T60 18
+sky/ozone | bg:#171c4d ; globe:32,44,20 ; line:#8ff0d0,4,M6 40A27 27 0 0 1 58 40 ; line:#a77be0,2.500,M12 4L20 18L10 26M34 2V16L44 6
+sky/acid-rain | bg:#a9a69a ; cloud:32,16,1.300,#6d6a60 ; rain:14,28,7,#9bbf3a ; pine:18,48,1,#a08a5a ; pine:46,48,1,#8a7a50
+sky/waterspout | bg:#6f9fbf ; cloud:32,12,1.500,#4a5a76 ; p:#cfe3ee,M24 18H42L35 50H31Z ; wave:50,#1b6f9f,2 ; ball:33,50,9,#e8f6ff,3
+life/photosynthesis | bg:#a9dcc0 ; sun:12,12,7 ; leaf:36,38,2,#4fa84a,20 ; arrow:22,24,45,#ffb52e,.900 ; ball:54,18,3,#fff ; ball:58,26,2,#fff
+life/pollination | bg:#a9dcc0 ; flower:20,34,1.500 ; flower:48,38,1.200,#a77be0 ; bee:36,16,1.300
+life/seed-dispersal | bg:#7cc8ee ; line:#4fa84a,2.500,M14 60Q14 48 16 40 ; ball:16,36,8,#ffffffcc ; line:#fff,1.500,M34 28V38M29 24L34 28L39 24M34 28V22 ; line:#fff,1.500,M50 14V24M45 10L50 14L55 10M50 14V8 ; ball:34,39,1.500,#7a4a2c ; ball:50,25,1.500,#7a4a2c
+life/food-chain | bg:#a9dcc0 ; ground:52,#5da544 ; m:flower,12,58,3,0,1,petal=#ff7fa6 ; arrow:23,40,-25,#fff,.600 ; butterfly:33,30,.750 ; arrow:43,24,-25,#fff,.600 ; bird:53,14,1,#e4572e
+life/decomposition | bg:#8a6a4a ; ground:40,#5c3f2c ; leaf:20,34,1,#b98a3c,70 ; shroom:42,28,1.100,#e0a05e ; line:#f0a0a0,4,M12 54Q20 46 28 54T44 54
+life/carbon-cycle | bg:#a9dcc0 ; line:#2f4b8f,4,M32 10A22 22 0 0 1 54 32 ; p:#2f4b8f,M48 30H60L54 39Z ; line:#2f4b8f,4,M32 54A22 22 0 0 1 10 32 ; p:#2f4b8f,M4 34H16L10 25Z ; tree:32,32,1.200
+life/nitrogen-cycle | bg:#a9dcc0 ; flat:38,#7a4a2c ; tree:32,26,1.300 ; line:#fff3dc,2,M32 38V54M32 44L22 52M32 44L42 52 ; ball:22,53,3,#ff9fb0 ; ball:42,53,3,#ff9fb0 ; ball:32,56,3,#ff9fb0
+life/migration | bg:#ffc27a ; ground:54,#c9764a ; bird:32,14,1 ; bird:21,24,.900 ; bird:44,23,.900 ; bird:11,35,.800 ; bird:54,33,.800
+life/hibernation | bg:#8fb4ea ; flat:44,#eaf2ff ; pine:7,44,1.200,#7fa0a8 ; pine:57,43,1.300,#7fa0a8 ; ball:32,56,25,#ffffff,24 ; up:#2a1c26,M17 62V50A15 15 0 0 1 47 50V62Z ; ball:35,54,11,#8a5a38,7 ; ball:21,49,2.200,#8a5a38 ; ball:29,48,2.200,#8a5a38 ; ball:25,54,7,#9a6a44 ; ball:23,57,3.200,#d8b088,2.400 ; ball:22,56,1.200,#20130c ; line:#20130c,.700,M20 52.500Q21.500 53.500 23 52.500 ; line:#20130c,.700,M26 52.500Q27.500 53.500 29 52.500 ; flake:12,12,.700 ; flake:51,14,.900
+life/camouflage | bg:#5da544 ; leaf:16,20,1.200,#3f8a3a,30 ; leaf:46,18,1.300,#3f8a3a,-40 ; m:caterpillar,32,40,1.500,15,0,gloss=#8fd05a ; leaf:50,52,1.100,#7cc04a,100 ; leaf:14,52,1.200,#3f8a3a,-20
+life/evolution | bg:#ffe2a0 ; ground:46,#c9925a ; fish:11,42,.55,#3f7fbf ; m:coelo,29,54,.38,20 ; m:mammoth,50,56,.44,20 ; arrow:32,16,0,#e4572e,1.300
+life/symbiosis | bg:#1b86b8 ; ground:56,#e6c98a ; m:anemone,32,60,3.9,0 ; fish:26,26,1.15 ; fish:48,36,.7
+life/autumn | bg:#ffd9a0 ; leaf:18,22,1.200,#e4572e,20 ; leaf:44,20,1.300,#f2b233,-30 ; leaf:32,44,1.500,#c93f32,70 ; leaf:54,48,.900,#e08a2e,10
+life/tree-rings | bg:#a9dcc0 ; rings:32,32,26,#7a4a2c,#e0b070,#c08a4c,#e8c088,#c08a4c,#e8c088,#a9764a
+life/mushroom-network | bg:#a9dcc0 ; flat:34,#5c3f2c ; tree:12,24,1 ; tree:52,24,1 ; shroom:32,26,.900 ; line:#ffe2a0,1.500,M12 34Q18 48 32 38Q44 54 52 34M12 34Q26 60 52 34M32 38V56
+life/tides-of-green | bg:#1b86b8 ; ball:16,18,5,#8fe08a ; ball:42,14,4,#c9f09a ; ball:30,34,7,#5fc06a ; ball:50,42,5,#8fe08a ; ball:14,48,4,#c9f09a ; ball:30,34,3,#e8ffd0 ; line:#c9f09a,1.500,M42 18V24M38 17L35 22
+land/landslide | bg:#7cc8ee ; p:#8a6f5a,M0 10L64 58V64H0Z ; p:#5da544,M0 6L22 24L18 32L0 18Z ; rock:36,34,.900,#6b4a35 ; rock:48,46,.700,#6b4a35 ; tree:30,24,.800 ; rock:50,56,1,#6b4a35
+land/avalanche | bg:#5f9fd6 ; mt:38,38,2,#8c9ab5,#fff ; ball:16,50,9,#fff ; ball:28,54,10,#e8f3ff ; ball:8,58,9,#fff ; ball:24,42,5,#fff
+land/mountain-building | bg:#ffe2a0 ; layers:44,#c9764a,#8a5a41,#5c3340 ; mt:32,34,1.500,#a9764a,#fff ; arrow:10,52,0,#fff,.900 ; arrow:54,52,180,#fff,.900
+land/river | bg:#7cc8ee ; mt:32,20,1.300,#8c7a78,#fff ; ground:36,#6fb64b ; p:#2f9fe0,M30 34C40 42 16 46 30 54C34 58 32 60 30 64H46C48 56 46 54 40 50C32 45 44 42 34 34Z
+land/waterfall | bg:#9fd8ea ; flat:15,#7a5a4c ; p:#8a6a58,M-4 15H20V64H-4Z ; p:#8a6a58,M44 15H70V64H44Z ; p:#2f9fe0,M22 13H42V56H22Z ; line:#ffffff,1.600,M26 14V50 ; line:#e8f6ff,1.600,M32 14V52 ; line:#ffffff,1.600,M38 14V50 ; ball:24,55,6,#ffffff,4 ; ball:32,56,7,#ffffff,4.500 ; ball:40,55,6,#ffffff,4 ; wave:58,#2f86c4,2 ; tree:9,6,1 ; tree:54,6,1 ; rock:14,55,.800,#6d5663 ; rock:52,56,.900,#6d5663
+land/canyon | bg:#8fd3f4 ; p:#e08a4a,M0 14H20L26 64H0Z ; p:#e08a4a,M64 14H44L38 64H64Z ; line:#b5532f,3,M0 26H20M0 40H22M44 26H64M42 40H64 ; p:#2f9fe0,M28 50H36L38 64H26Z
+land/meander | bg:#7dbb50 ; line:#2f9fe0,8,M8 4C40 6 44 20 22 26S20 46 46 44S58 60 56 64 ; ball:10,42,5,#2f9fe0
+land/delta | bg:#7dbb50 ; p:#1b86b8,M0 48Q32 34 64 48V64H0Z ; line:#1b86b8,6,M32 0V20 ; line:#1b86b8,4,M32 20L12 50M32 20L32 48M32 20L52 50M22 36L26 50M42 36L40 50
+land/erosion | bg:#8fd3f4 ; p:#d98b4a,M18 60C26 46 26 40 24 32C14 30 12 16 32 14S52 28 40 32C38 40 40 46 48 60Z ; line:#b5673a,2,M16 24H46M26 38H39 ; line:#fff,2.500,M2 40H16M4 48H14
+land/weathering | bg:#7cc8ee ; rock:32,38,3,#9a8a86 ; line:#5c3340,2.500,M32 18L28 32L36 42L31 58 ; drop:46,14,.800 ; flake:14,14,.800
+land/soil | bg:#7cc8ee ; layers:22,#5da544,#4a3022,#7a4a2c,#b98a5b,#9a8a86 ; rock:16,56,.600,#7d6f6a ; rock:44,58,.700,#7d6f6a ; line:#f0a0a0,3,M34 36Q40 32 46 36
+land/dunes | bg:#ffd9a0 ; sun:50,12,6 ; p:#e8b45c,M0 46Q20 22 34 40Q48 56 64 44V64H0Z ; p:#c98f3e,M22 32Q30 34 34 40Q46 56 64 50V64H30Q36 48 22 32Z
+land/wildfire | bg:#ffb27a ; pine:14,44,1.300,#5c3f2c ; pine:50,44,1.300,#5c3f2c ; flame:22,46,1.200 ; flame:42,46,1.300 ; flame:32,42,1.600 ; ground:58,#4a3022
+land/drought | bg:#ffd48a ; sun:32,12,7 ; ground:28,#c9925a ; line:#7a4a2c,2,M8 34L22 42L18 56M22 42L38 38L52 46L62 40M38 38L36 30M52 46L46 60M18 56L30 62
+land/lake | bg:#a9dcc0 ; mt:16,24,1.100,#8c7a78,#fff ; mt:46,22,1.300,#8c7a78,#fff ; ground:40,#5da544 ; ball:32,50,24,#2f9fe0,8 ; line:#bfe6ff,2,M20 48H34M30 53H44
+land/sinkhole | bg:#8fd3f4 ; flat:24,#5da544 ; flat:32,#b98a5b ; p:#2f2238,M20 24H46L42 50Q33 58 24 50Z ; p:#1b86b8,M25 48H41L40 52Q33 57 26 52Z ; tree:10,16,.800 ; tree:55,16,.800
+land/travertine | bg:#7cc8ee ; p:#fff3dc,M0 20H22V32H36V44H50V56H64V64H0Z ; p:#4bb7e8,M2 20H20V24H2ZM22 32H34V36H22ZM36 44H48V48H36ZM50 56H64V60H50Z
+land/mud-volcano | bg:#ffe2a0 ; mt:32,42,1.600,#9a8a7a ; ball:32,20,6,#7d6f62,3 ; ball:30,14,3.500,#9a8a7a ; line:#7d6f62,4,M33 20Q40 34 38 50
+land/permafrost | bg:#cfe3ee ; layers:26,#8a9a5a,#7a5a41,#a9cfe6,#8fb8d6 ; mammoth:32,50,.700,#6b4a35 ; flake:50,12,.800
+land/quicksand | bg:#a9dcc0 ; flat:26,#d9b26a ; rings:32,42,20,#c99a50,#d9b26a,#b98440 ; line:#7a4a2c,3,M32 42V24L26 18M32 28L38 20
+land/salt-flat | bg:#7cc8ee ; mt:14,24,.800,#a9b8cc ; mt:48,24,1,#a9b8cc ; flat:34,#fff ; line:#c9d8e6,2,M10 44L22 40L34 46L48 40L60 46M22 40L20 34M34 46L30 58M48 40L50 34M30 58L14 60M30 58L48 60
+land/basalt | bg:#8fd3f4 ; p:#4a3f4c,M4 30L10 26L16 30V64H4ZM28 20L34 16L40 20V64H28ZM52 34L58 30L64 34V64H52Z ; p:#6b5c6e,M16 24L22 20L28 24V64H16ZM40 28L46 24L52 28V64H40Z
+sea/tides | bg:#171c4d ; moon:48,14,8 ; wave:40,#1b86b8,5 ; arrow:20,28,-90,#8fd3f4,1.200
+sea/waves | bg:#7cc8ee ; curl:32,38,1.500,#1b86b8 ; flat:58,#0a6f9b ; line:#fff,2.500,M14 40C20 22 36 16 48 24
+sea/currents | bg:#1b86b8 ; line:#ff6a4a,5,M6 44C18 20 34 50 46 24 ; p:#ff6a4a,M40 24L54 26L50 12Z ; line:#8fd3f4,5,M58 44C46 60 28 46 16 58
+sea/el-nino | bg:#1b86b8 ; ball:32,34,26,#ffb52e,8 ; ball:32,34,18,#ff6a2e,5 ; sun:14,12,6 ; cloud:46,14,.700
+sea/upwelling | bg:#1b86b8 ; flat:48,#0a4467 ; arrow:20,38,-90,#8fd3f4,1.400 ; arrow:44,38,-90,#8fd3f4,1.400 ; fish:32,18,1 ; fish:50,14,.600,#ffd23e
+sea/coral-bleaching | bg:#4fb0c9 ; ground:50,#e6c98a ; coral:19,42,1.050,#fff ; coral:45,46,1.100,#f3ede6 ; m:coral_brain,32,60,.55,0,1,coral=#ffffff ; sun:52,9,6,#ff8a4a
+sea/hydrothermal | bg:#0a4467 ; ground:54,#2b2236 ; p:#3d2b46,M23 58L28 32H38L43 58Z ; p:#ff8a2a,M29 33H37L36 36H30Z ; cloud:33,26,.450,#2a2a38 ; cloud:38,16,.650,#34344a ; cloud:31,6,.800,#3e3e58 ; m:coral_tube,10,60,1,0,1,coral=#ff6f7d ; m:coral_tube,54,60,1.200,60,1,coral=#ff6f7d ; lamp:33,30,#ff8a3a,50
+sea/iceberg | bg:#7cc8ee ; flat:26,#1b86b8 ; p:#fff,M20 26L28 8L36 14L44 26Z ; p:#a9dcf0,M12 26H52L46 46L34 60L20 48Z
+sea/sea-ice | bg:#1b86b8 ; p:#fff,M4 18L26 12L34 24L16 34Z ; p:#e8f6ff,M38 14L60 20L56 34L40 32Z ; p:#fff,M10 42L30 38L38 54L16 58Z ; p:#e8f6ff,M44 42L60 40V56L46 56Z
+sea/whirlpool | bg:#1b86b8 ; spiral:32,31,1.700,#8fd3f4,4 ; ball:32,32,4,#0a4467
+sea/bioluminescence | bg:#0c1a3f ; stars:9 ; wave:40,#123a6b,4 ; line:#4ff0ff,3,M0 40q8-8 16 0t16 0t16 0t16 0 ; ball:14,50,1.500,#4ff0ff ; ball:30,54,2,#8ffaff ; ball:46,50,1.500,#4ff0ff ; ball:54,57,2,#8ffaff
+sea/atoll | bg:#1b86b8 ; rings:32,32,24,#8fe0d0,#f3d791,#5da544,#f3d791,#4bc0c9 ; ball:32,32,9,#4bc0c9
+sea/sea-arch | bg:#7cc8ee ; p:#c98548,M4 14H60V52H46V38Q38 24 28 38V52H4Z ; wave:50,#1b86b8,2 ; line:#a0643a,2,M4 24H60
+sea/beach | bg:#7cc8ee ; flat:24,#1b86b8 ; ground:32,#f3d791 ; m:turtle,26,48,1.3,20 ; shell:51,53,.500,#ff8fa0 ; m:palm,56,42,2.400,0,1,leaf=#4fa84a
+sea/salty-sea | bg:#1b86b8 ; gem:22,30,.900,#fff ; gem:42,38,1.100,#e8f6ff,30 ; gem:34,16,.600,#fff,-20 ; wave:52,#0a6f9b,2
+sea/estuary | bg:#ffd9a0 ; tree:18,22,1.300 ; tree:44,22,1.400 ; line:#7a4a2c,2.500,M18 34L10 46M18 34V46M18 34L26 46M44 36L34 48M44 36V48M44 36L54 48 ; wave:46,#3f9fb0,2
+sea/deep-sea | bg:#04122b ; fish:29,37,1.600,#2c4a7a ; line:#8ffaff,1.500,M42 27Q50 14 56 24 ; ball:56,27,3,#ffffa0 ; lamp:52,30,#fff2a0,90 ; ball:12,14,1,#8ffaff ; ball:20,56,1,#8ffaff ; ball:9,40,1.200,#4ff0ff
+time/origin-life | bg:#0a4467 ; ball:24,28,10,#7fd0a0 ; ball:24,28,4,#2f8a5a ; ball:44,42,7,#a7e0c0 ; ball:44,42,3,#2f8a5a ; ball:48,16,4,#7fd0a0 ; ball:12,50,3,#a7e0c0
+time/oxygen | bg:#3f9f9a ; flat:44,#7a4a3c ; ball:18,46,9,#5da544,5 ; ball:44,46,11,#5da544,6 ; ball:18,32,3,#fff ; ball:24,20,4,#fff ; ball:42,28,3.500,#fff ; ball:48,14,5,#fff
+time/snowball | bg:#171c4d ; stars:12 ; ball:32,32,18,#e8f6ff ; ball:26,27,6,#fff ; line:#a9cfe6,2,M18 38Q30 32 46 40M30 48Q36 42 46 44
+time/cambrian | bg:#2f86c4 ; ground:58,#d9b98a ; ball:32,19,15,#b9773f,9 ; ball:32,18,6,#d19a5c,7 ; ball:32,29,13.5,#b9773f,2.800 ; ball:32,28.7,4.9,#d19a5c,3 ; ball:32,33.5,13.5,#b9773f,2.800 ; ball:32,33.2,4.9,#d19a5c,3 ; ball:32,38,13,#b9773f,2.800 ; ball:32,37.7,4.7,#d19a5c,3 ; ball:32,42.5,12,#b9773f,2.800 ; ball:32,42.2,4.3,#d19a5c,3 ; ball:32,47,10,#b9773f,2.800 ; ball:32,46.7,3.6,#d19a5c,3 ; ball:32,51,7.5,#b9773f,2.800 ; ball:32,50.7,2.7,#d19a5c,3 ; ball:22,17,2.600,#20130c ; ball:42,17,2.600,#20130c ; line:#8a5a38,1,M27 11Q22 5 14 5 ; line:#8a5a38,1,M37 11Q42 5 50 5 ; ball:55,18,2,#bfe8ff ; ball:51,11,1.300,#bfe8ff
+time/first-plants | bg:#7cc8ee ; ground:44,#a9764a ; wave:54,#1b86b8,2 ; line:#5da544,3,M20 46V30L14 24M20 30L26 24M36 46V26L30 20M36 26L42 20M50 46V34L46 29M50 34L54 29
+time/fish-to-land | bg:#a9dcc0 ; flat:46,#c98f4e ; p:#1b86b8,M0 46H22V64H0Z ; p:#5f8f7a,M6 44C16 28 40 28 54 36C58 38 58 42 52 43L20 46Z ; line:#5f8f7a,4,M24 44L20 52M44 42L48 51 ; ball:48,36,1.500,#20130c
+time/giant-insects | bg:#a9dcc0 ; ground:56,#5da544 ; pine:7,46,1.300 ; pine:58,46,1.400 ; line:#1f8f8a,3.600,M32 27Q31 40 35 53 ; ball:32,23,5,#2aa79b,6 ; ball:32,14.500,4,#1f8f8a,3.500 ; ball:29,13,2.600,#e5484d ; ball:35,13,2.600,#e5484d ; ball:18,20,13,#ffffffaa,3 ; ball:46,20,13,#ffffffaa,3 ; ball:19,28,12,#e8f6ffaa,3 ; ball:45,28,12,#e8f6ffaa,3 ; line:#1b6f6a,.700,M30 21L7 19M34 21L57 19M30 26L9 29M34 26L55 29
+time/permian | bg:#8a3038 ; mt:17,46,1.300,#3a2430 ; mt:46,48,1.150,#4a2e38 ; cloud:18,12,.750,#4a3e4a ; cloud:46,17,.650,#5a4a54 ; p:#ff6a1f,M14 24Q17 21 20 24L22 40L18 34L15 46L13 34Z ; p:#ff6a1f,M44 29Q46 27 48 29L50 42L46 37L43 48Z ; ground:58,#2b1a22 ; lamp:17,24,#ff6a2a,70
+time/pangaea | bg:#1b86b8 ; p:#7dbb50,M24 8C40 4 48 16 44 26C54 26 50 38 40 40C44 54 32 60 26 52C16 50 20 40 24 34C10 32 12 14 24 8Z ; line:#e6f3d0,1.500,M26 30L42 26M26 36L40 40
+time/marine-reptiles | bg:#0a4467 ; m:ichthyo,33,30,1.12,22,0 ; fish:14,52,.5,#ffd23e ; fish:27,56,.42,#ffd23e ; ball:52,14,1.5,#8fd3f4 ; ball:55,9,1,#8fd3f4
+time/dino-eggs | bg:#ffe2a0 ; ground:40,#c9925a ; ball:14,45,7.500,#fff3dc,9.500 ; ball:29,50,8,#f7e2ba,10 ; ball:43,44,7,#fff3dc,9 ; m:coelo,45,59,.42,25
+time/footprints | bg:#e8c890 ; ground:14,#d9b07a ; paw:16,54,1,#7a5030,15 ; paw:31,42,.900,#7a5030,25 ; paw:26,30,.800,#7a5030,15 ; m:trex,46,31,.500,20
+time/amber | bg:#a9dcc0 ; ball:32,34,19,#f2a02e,23 ; ball:26,26,6,#ffd98a,9 ; line:#4a2a14,2,M26 40L34 36L42 40M28 46L34 40L42 46M34 34V48 ; ball:34,33,3,#4a2a14
+time/petrified-wood | bg:#ffe2a0 ; ground:50,#c9925a ; rings:30,34,19,#6b3a2a,#e4572e,#ffd98a,#a77be0,#fff3dc ; rock:54,52,.700
+time/first-mammals | bg:#171c4d ; stars:8 ; ground:50,#3f5a3a ; ball:30,44,12,#9a7a62,7 ; ball:43,42,6,#9a7a62,5 ; line:#9a7a62,2.500,M18 44Q6 44 8 34 ; ball:46,41,1,#fff ; ball:40,37,2.500,#c9a08a
+time/mammoth | bg:#cfe3ee ; ground:46,#fff ; pine:8,38,1.1,#7f9aa0 ; pine:58,36,1.2,#7f9aa0 ; m:mammoth,29,59,.92,24 ; flake:12,12,.6 ; flake:50,14,.8
+time/humans | bg:#ffb27a ; ground:46,#a9643c ; m:child,14,54,2.300,-62,1,shirt=#c98a4a ; m:child,30,56,2.900,-62,1,shirt=#8a5a3a ; m:child,49,59,3.900,-62,1,shirt=#e0a04a ; sun:54,9,5
+time/living-fossils | bg:#0f5f94 ; ground:57,#4a5f7a ; ball:30,32,20,#3f5f96,10 ; ball:14,33,8,#4a6ca6,7 ; p:#34508a,M46 24Q58 18 61 32Q58 46 46 40Z ; p:#4a6ca6,M24 24Q28 13 37 14Q38 20 36 25Z ; p:#4a6ca6,M22 39Q20 50 28 53Q32 47 30 40Z ; p:#4a6ca6,M38 39Q38 49 45 50Q47 44 44 37Z ; ball:12,30,2.600,#ffe9a6 ; ball:11.500,30,1.300,#20130c ; ball:24,29,1.400,#dfe9ff ; ball:30,34,1.600,#dfe9ff ; ball:36,29,1.300,#dfe9ff ; ball:40,35,1.200,#dfe9ff ; ball:27,38,1.100,#dfe9ff ; ball:33,26,1.100,#dfe9ff ; rock:55,56,.700,#3a4a66 ; rock:8,57,.600,#3a4a66
+deep/groundwater | bg:#7cc8ee ; flat:20,#6fb64b ; flat:25,#c9925a ; flat:44,#2f86c4 ; p:#5c3f2c,M28 18H36V50H28Z ; p:#4bb7e8,M29 42H35V50H29Z ; flat:56,#6b4a55
+deep/crystals | bg:#2f2238 ; gem:22,40,1.600,#a77be0,-18 ; gem:42,38,1.700,#5fc0e8,16 ; gem:32,30,2,#d9a0f0
+deep/diamond | bg:#2f2238 ; p:#cfeffa,M14 26L24 14H42L52 26L33 54Z ; p:#8fd3ec,M14 26H52L33 54Z ; p:#fff,M24 14L33 26L42 14Z ; line:#5fb0d0,1.500,M14 26H52M24 26L33 54L42 26
+deep/rock-cycle | bg:#5c3340 ; rock:32,13,1,#c9925a ; rock:12,46,1,#8d7a80 ; rock:52,46,1,#ff6a1f ; line:#fff,2.500,M44 18Q54 24 54 34M42 54Q32 60 22 54M10 34Q10 24 20 18 ; p:#fff,M49 31H59L54 38ZM24 49V59L17 54Z
+deep/sedimentary | bg:#7cc8ee ; layers:16,#e8c37a,#c98548,#d9a05a,#9c5f4a,#c08a5c ; shell:44,38,.400
+deep/metamorphic | bg:#5c3340 ; line:#e8dfd6,5,M-2 14Q16 2 32 16T66 12 ; line:#c98f9a,5,M-2 26Q16 12 32 28T66 24 ; line:#e8dfd6,5,M-2 38Q16 26 32 40T66 36 ; line:#8d6a86,5,M-2 50Q16 38 32 52T66 48
+deep/coal | bg:#8fae7a ; layers:26,#7a5a41,#20202c,#6b4a35,#15151d ; leaf:20,17,.700 ; leaf:44,15,.800,#3f8a3a,30
+deep/oil | bg:#7cc8ee ; layers:18,#d9a05a,#8a5a41,#20202c,#1b5f86,#5c3340 ; line:#e4e0da,3,M32 4V38 ; drop:50,40,.700,#ffd23e
+deep/geothermal | bg:#7cc8ee ; flat:28,#a9764a ; flat:50,#ff6a1f ; line:#2f86d0,4,M22 20V48 ; line:#e5484d,4,M42 48V20 ; line:#a77b5a,3,M22 48H42 ; ball:42,14,6,#fff ; ball:48,8,5,#fff
+deep/seafloor | bg:#0a4467 ; p:#5c4a55,M0 40L26 32V64H0ZM64 40L38 32V64H64Z ; p:#ff6a1f,M26 32H38V64H26Z ; ball:32,32,7,#ffc23d,3 ; arrow:14,24,180,#fff,1 ; arrow:50,24,0,#fff,1
+deep/subduction | bg:#7cc8ee ; flat:22,#1b86b8,34 ; p:#5c4a55,M0 32H26L60 58L54 64L22 40H0Z ; p:#a9764a,M30 32L40 14L50 24H64V48L44 44Z ; ball:46,50,4,#ff6a1f ; line:#ff6a1f,2.500,M44 46L41 18
+deep/hotspot | bg:#1b86b8 ; mt:46,18,.800,#7a5a50 ; mt:30,22,.600,#8a6f62 ; mt:18,24,.450,#8a6f62 ; flat:30,#5c4048 ; flat:38,#c9402a ; p:#ffc23d,M40 64C42 50 42 44 46 28C50 44 50 50 52 64Z ; arrow:20,34,180,#fff,.900
+deep/convection | bg:#c9402a ; flat:0,#5c3340,8 ; flat:56,#ffc23d ; line:#ffd98a,4,M30 52V22Q30 14 20 14Q10 14 10 24V42Q10 52 20 52 ; line:#ffd98a,4,M36 52V22Q36 14 46 14Q56 14 56 24V42Q56 52 46 52
+deep/magnetic | bg:#171c4d ; globe:32,32,11 ; line:#a7b0ff,2,M32 20C8 -4 -6 32 32 44C70 32 56 -4 32 20 ; line:#a7b0ff,2,M32 20C18 8 10 30 32 44C54 30 46 8 32 20 ; arrow:32,8,-90,#e5484d,.700
+deep/layers | bg:#2f2238 ; rings:32,32,27,#7a4a35,#c9402a,#ea5b28,#ffa02e,#ffe27a
+deep/inner-core | bg:#ff8a2a ; rings:32,32,28,#ffa02e,#ffb84a,#ffd23e,#fff3b0 ; flake:32,32,1.200,#ffa02e

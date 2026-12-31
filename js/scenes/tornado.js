@@ -1,11 +1,11 @@
-import { THREE, terrain, swarm, flow, house, box, group, mat, noise, smooth, lerp, clamp, rnd, reseed, fa, rumble, forest } from '../kit.js';
+import { THREE, terrain, swarm, flow, house, box, group, mat, noise, smooth, lerp, clamp, rnd, reseed, fa, rumble, forest, lawn } from '../kit.js';
 
 export default function tornado() {
   reseed(41);
   const g = group();
   const h = (x, z) => .1 + .06 * noise(x, z);
   const field = (x, z) => { const i = Math.floor((x + 5) / 2.5), j = Math.floor((z + 3.5) / 2.35); return (i * 3 + j * 5) % 4; };
-  g.add(terrain({ h, base: -1, color: (x, z) => Math.abs(z - 1.25) < .16 ? '#d8bd8a' : [Math.floor(x * 5) % 2 ? '#e8c14c' : '#dcb03e', '#86b94c', Math.floor(z * 5) % 2 ? '#77ad46' : '#8cc054', '#b98a55'][field(x, z)], nx: 60, nz: 42, layers: [['#7b5236', 1], ['#a9764a', .7], ['#6d5a68', .35]] }));
+  g.add(terrain({ h, base: -1, color: (x, z) => Math.abs(z - 1.25) < .16 ? '#d8bd8a' : [Math.floor(x * 5) % 2 ? '#e8c14c' : '#dcb03e', '#86b94c', Math.floor(z * 5) % 2 ? '#77ad46' : '#8cc054', '#b98a55'][field(x, z)], nx: 60, nz: 42, layers: [['#7b5236', 1], ['#a9764a', .7], ['#6d5a68', .35]] }), lawn(h, { n: 380, color: '#7fb449', size: .6, ok: (x, z) => field(x, z) === 1 && Math.abs(z - 1.25) > .22 }));
   const barn = house(3, .12, 2.2, 1.35, '#c93f32', '#6d7480'), home = house(-3.4, .12, 2.3, 1.1); g.add(barn, home);
   const tr = []; for (let i = 0; i < 16; i++) tr.push([rnd(-4.7, 4.7), .1, rnd(-3.3, -2.5), rnd(.6, 1)]); g.add(forest(tr, '#4d9a4a', 'round'));
   const cc = new THREE.Color(), cd = new THREE.Color('#59627a');
@@ -17,7 +17,7 @@ export default function tornado() {
   const dust = swarm({ n: 90, size: .26, material: mat('#c4a077', { roughness: 1, transparent: true, opacity: .8 }), init: p => { p.a = rnd(6.28); p.q = rnd(.2, 1.1); p.k = rnd(.5, 1.2); }, step: (p, dt, t) => { p.a += dt * 4; p.x = cx + Math.cos(p.a) * p.q; p.z = cz + Math.sin(p.a) * p.q; p.y = .15 + .25 * p.k * (1 + Math.sin(t * 3 + p.i)); p.s = touch * p.k; } });
   g.add(deck, funnel, debris, dust);
   const warm = [-1, .6].map(z => flow([[4.7, .5, z + 1], [2.8, .7, z + .7], [1.1, 1.6, z + .3], [.5, 3.9, z]], { n: 12, color: '#ff5a2e', size: .14, speed: .2 })), cold = [-1, .8].map(z => flow([[-4.7, 4.1, z], [-3, 3.5, z + .1], [-1.8, 1.6, z + .4], [-.7, .6, z + .8]], { n: 12, color: '#2f7fd6', size: .14, speed: .2 }));
-  const roll = group(), loops = []; for (const y of [-1.2, -.4, .4, 1.2]) { const pts = []; for (let i = 0; i < 10; i++) pts.push([Math.cos(i / 10 * 6.283) * .62, y, Math.sin(i / 10 * 6.283) * .62]); const f = flow(pts, { n: 9, color: '#ffffff', size: .11, speed: .4, closed: true }); loops.push(f); roll.add(f); }
+  const roll = group(), loops = []; for (const y of [-1.2, -.4, .4, 1.2]) { const pts = []; for (let i = 0; i < 10; i++) pts.push([Math.cos(i / 10 * 6.283) * .62, y, Math.sin(i / 10 * 6.283) * .62]); const f = flow(pts, { n: 5, color: '#ffffff', size: .1, speed: .4, closed: true }); loops.push(f); roll.add(f); }
   roll.position.set(0, 1.8, .3); g.add(...warm, ...cold, roll); let was = false;
   return {
     g, home: [4.5, 3, 11],

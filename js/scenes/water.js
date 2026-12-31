@@ -1,4 +1,4 @@
-import { terrain, swarm, flow, forest, ball, cloud, cone, mat, glow, group, mesh, noise, smooth, lerp, clamp, rnd, reseed, fa, THREE } from '../kit.js';
+import { terrain, swarm, flow, forest, ball, cloud, cone, mat, glow, group, mesh, noise, smooth, lerp, clamp, rnd, reseed, fa, THREE, lawn } from '../kit.js';
 
 export default function water() {
   reseed(5);
@@ -17,7 +17,7 @@ export default function water() {
     if (y > 1.2) return '#8c7a78';
     return noise(x * 1.6, z * 1.6) > .1 ? '#6fb64b' : '#5da544';
   };
-  g.add(terrain({ h, color, base: -2.6, nx: 64, nz: 44, layers: [['#7b5236', 1], ['#a9764a', .9], ['#4b9fd0', (x, z, y) => Math.min(y - .3, -.75 + .12 * noise(x, 2))], ['#6b5a66', (x, z, y) => Math.min(y - .1, -1.35 + .1 * noise(x * 1.2, 8))]] }));
+  g.add(terrain({ h, color, base: -2.6, nx: 64, nz: 44, layers: [['#7b5236', 1], ['#a9764a', .9], ['#4b9fd0', (x, z, y) => Math.min(y - .3, -.75 + .12 * noise(x, 2))], ['#6b5a66', (x, z, y) => Math.min(y - .1, -1.35 + .1 * noise(x * 1.2, 8))]] }), lawn(h, { x1: .8, n: 420, color: '#66ad48', size: .62, ok: (x, z, y) => y > .16 && y < 1.1 && Math.abs(z - rz(x)) > .32 }));
   let wt = 0, heat = .5, amt = [0, 0, 0, 0, 0], cx = 2.6, size = 0, dark = 0;
   const sea = terrain({ x0: .1, x1: 4.99, z0: -3.49, z1: 3.49, nx: 26, nz: 30, base: -1.7, h: (x, z) => .02 + .05 * Math.sin(x * 2.4 + wt * 1.6) + .04 * Math.sin(z * 2 + x + wt * 1.2), color: () => '#2f9fdc', layers: [['#1f86c4', 1]], vary: .14, material: { transparent: true, opacity: .8, roughness: .3 } });
   g.add(sea);

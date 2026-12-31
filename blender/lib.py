@@ -8,6 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 F = np.float32
 
 def hexc(s):
+    if len(s) == 4: s = '#' + ''.join(k * 2 for k in s[1:])
     v = np.array([int(s[i:i+2], 16) / 255 for i in (1, 3, 5)]); return np.where(v <= .04045, v / 12.92, ((v + .055) / 1.055) ** 2.4)
 def mix(a, b, t):
     t = np.asarray(t)[..., None]; return a * (1 - t) + b * t
@@ -224,6 +225,7 @@ def material(kind):
     m = bpy.data.materials.get('zr-' + kind)
     if m: return m
     m = bpy.data.materials.new('zr-' + kind); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; c = nt.nodes.new('ShaderNodeVertexColor'); c.layer_name = 'Col'; nt.links.new(c.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .12 if kind == 'gloss' else .62
+    if kind in ('leaf', 'petal'): nt.links.new(c.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = .22; b.inputs['Roughness'].default_value = .5  # light through the blades
     if kind in ('skin', 'hide'):
         t = nt.nodes.new('ShaderNodeTexVoronoi'); t.inputs['Scale'].default_value = 16; q = nt.nodes.new('ShaderNodeTexCoord'); nt.links.new(q.outputs['Object'], t.inputs['Vector']); u = nt.nodes.new('ShaderNodeBump'); u.inputs['Strength'].default_value = .12; u.inputs['Distance'].default_value = .02; nt.links.new(t.outputs[0], u.inputs['Height']); nt.links.new(u.outputs[0], b.inputs['Normal'])
         b.inputs['Subsurface Weight'].default_value = .08; b.inputs['Subsurface Radius'].default_value = (.1, .05, .03)
