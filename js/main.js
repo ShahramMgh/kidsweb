@@ -6,6 +6,8 @@ import { BANDS, LIVE, TOTAL } from './catalog.js';
 import { PROLOGUE, TALES, EPILOGUE, TOLD } from './story.js';
 import { makeNam } from './nam.js';
 import { hum } from './hum.js';
+import { build } from './crafts/index.js';
+import { MAKES, WORKSHOP, makeFor, about, thumb, shelves, wire } from './workshop.js';
 
 const $ = id => document.getElementById(id), B = document.body;
 const store = { get: () => { try { return JSON.parse(localStorage.getItem('zir-o-ru') || '[]'); } catch { return []; } }, add: id => { try { localStorage.setItem('zir-o-ru', JSON.stringify([...new Set([...store.get(), id])])); } catch { /* بدون حافظه هم کار می‌کند */ } } };
@@ -68,6 +70,7 @@ function marks() {
   const n = store.get().filter(id => LIVE.some(l => l.id === id)).length;
   $('tally').textContent = n ? `${fa(n)} قصه از ${fa(LIVE.length)}` : ''; stages.forEach(st => pick(st, st.i, true));
   const last = LIVE.find(l => l.id === memo('zir-last')); if (last) { $('begin').textContent = 'ادامهٔ قصه: ' + last.name; $('begin').href = '#' + last.id; }
+  shelves(store.get().filter(i => i.startsWith('make-')));
   $('progress').textContent = n ? `تا حالا ${fa(n)} سفر از ${fa(LIVE.length)} سفر سه‌بعدی را کامل کرده‌ای.` : `${fa(LIVE.length)} سفر سه‌بعدی اینجاست. هر کدام را که خواستی، هر وقت که خواستی.`;
 }
 
@@ -78,7 +81,7 @@ function find() {
   $('found').innerHTML = BANDS.map(b => {
     const li = [...b.live.map(([id, name]) => [id, name, `<img src="thumbs/${id}.webp" alt="" loading="lazy">`, 1]), ...b.items.map(([id, name]) => [id, name, picture(id)])].filter(i => !q || norm(i[1]).includes(q));
     return li.length ? `<section class="${b.id}"><h3>${b.name}</h3><ul>${li.map(([id, name, pic, d]) => `<li><a href="#${id}"${d ? ' class="is3d"' : ''}>${pic}${name}</a></li>`).join('')}</ul></section>` : '';
-  }).join('') || '<p class="none">چیزی با این نام پیدا نشد. نام کوتاه‌تری بنویس، مثل «باران».</p>';
+  }).join('') + (li => li.length ? `<section class="workshop"><h3>کاردستی</h3><ul>${li.map(m => `<li><a href="#${m.id}" class="is3d"><img src="${thumb(m)}" alt="" loading="lazy">${m.name}</a></li>`).join('')}</ul></section>` : '')(MAKES.filter(m => !q || norm(m.name).includes(q))) || '<p class="none">چیزی با این نام پیدا نشد. نام کوتاه‌تری بنویس، مثل «باران».</p>';
 }
 const openFind = () => { $('q').value = ''; find(); $('finder').showModal(); $('q').focus(); };
 $('openFind').onclick = openFind; $('q').oninput = find; $('findClose').onclick = () => $('finder').close();
@@ -107,7 +110,7 @@ const kept = new Map(), loading = new Map(), COMMON = ['tree', 'pine', 'palm', '
 const wipe = root => root.traverse(o => { o.geometry?.dispose(); if (o.material) [].concat(o.material).forEach(m => m.dispose()); o.dispose?.(); });
 function fetchScene(id) {
   if (kept.has(id)) { const k = kept.get(id); kept.delete(id); kept.set(id, k); return Promise.resolve(k); }
-  if (!loading.has(id)) loading.set(id, import(`./scenes/${id}.js`).then(m => loadModels([...COMMON, ...(m.needs || [])]).then(() => m)).then(m => {
+  if (!loading.has(id)) loading.set(id, (id.startsWith('make-') ? Promise.resolve({ default: () => build(MAKES.find(m => m.id === id).craft) }) : import(`./scenes/${id}.js`).then(m => loadModels([...COMMON, ...(m.needs || [])]).then(() => m))).then(m => {
     const def = m.default(), s = { val: def.range?.min ?? 0, step: 0, steps: def.steps, time: 0, motion: calm ? 0 : 1, dim: 0 }, k = { id, def, s, target: null };
     kept.set(id, k); loading.delete(id);
     for (const [old, o] of kept) if (kept.size > 4 && old !== id && o !== on && o !== P) { kept.delete(old); wipe(o.def.g); }
@@ -132,11 +135,11 @@ function advance(k, dt, t) { const { def, s } = k; s.time += dt; if (k.target !=
 let P = null, tw = null; const slider = $('slider');
 const far = () => { const a = phone() ? innerWidth / innerHeight : innerWidth * .7 / innerHeight; return 1.34 * clamp(1.42 / a, phone() ? 1.7 : 1.06, 3.4); };
 async function play(info) {
-  hush(); const fresh = !B.classList.contains('playing'); B.classList.add('playing'); $('home').inert = $('top').inert = true; tw = null;
+  hush(); const fresh = !B.classList.contains('playing'); B.classList.add('playing'); $('home').inert = $('top').inert = $('room').inert = true; tw = null;
   const box = $('player'); box.className = info.band.id; box.hidden = false; $('sceneName').textContent = info.name; $('labels').innerHTML = $('copy').innerHTML = ''; document.querySelector('.fail')?.remove();
-  const st = stages.find(s => s.band === info.band), i = st.band.live.findIndex(l => l[0] === info.id); if (st.i !== i) pick(st, i, true);
+  const st = stages.find(s => s.band === info.band), i = st?.band.live.findIndex(l => l[0] === info.id); if (st && st.i !== i) pick(st, i, true);
   P = { id: info.id, info }; const want = P, k = await fetchScene(info.id); if (P !== want) return;
-  k.info = info; P = k; k.page = 'cover'; const { def } = k; audio.live = true; memo('zir-last', info.id); marks(); if (memo('zir-sound') !== 'off') hum.wake(); showSound();
+  k.info = info; P = k; k.page = 'cover'; const { def } = k; audio.live = true; if (!info.craft) memo('zir-last', info.id); marks(); if (memo('zir-sound') !== 'off') hum.wake(); showSound();
   if (!world) box.insertAdjacentHTML('beforeend', '<p class="fail">این دستگاه نمی‌تواند تصویر سه‌بعدی بسازد. متن سفر را بخوان یا با مرورگر دیگری امتحان کن.</p>');
   $('sliderBox').hidden = !def.range; $('action').hidden = !def.action || def.action.only !== undefined; $('inset').hidden = !def.inset;
   if (def.range) { const r = def.range; slider.min = r.min; slider.max = r.max; slider.step = r.step || 1; $('sliderBox').querySelector('label').textContent = r.label; const [a, b] = $('sliderBox').querySelectorAll('.ends span'); a.textContent = r.low; b.textContent = r.high; }
@@ -145,25 +148,43 @@ async function play(info) {
   if (ctl) { ctl.enabled = true; world.gl.domElement.style.touchAction = 'none'; }
   cover(!fresh);
 }
-const paint = page => { P.page = page; const c = $('player').classList; for (const n of ['cover', 'step', 'quiz', 'end']) c.toggle(n, n === page); $('labels').innerHTML = ''; $('copy').scrollTop = 0; };
+const paint = page => { P.page = page; const c = $('player').classList; for (const n of ['cover', 'kit', 'step', 'quiz', 'end']) c.toggle(n, n === page); $('labels').innerHTML = ''; $('copy').scrollTop = 0; };
 function fly(st, k, cut) { const look = new THREE.Vector3(...st.look), pos = new THREE.Vector3(...st.cam).sub(look).multiplyScalar(far() * k).add(look); free = false; tw = { p0: cam.position.clone(), l0: ctl.target.clone(), p1: pos, l1: look, u: 0 }; if (cut) { tw.p0 = pos.clone().sub(look).multiplyScalar(1.35).add(look); tw.l0 = look.clone(); } if (calm) tw.u = 1; }
 function voiceBtn(text) { const b = document.createElement('button'); b.className = 'say'; b.type = 'button'; b.textContent = 'برایم بخوان'; b.hidden = !voice; b.onclick = () => say(text); $('copy').append(b); }
 /* صفحهٔ آغاز: نم‌نم قصه را شروع می‌کند */
+const told = () => P.info.craft ? [P.info.craft.told, P.info.craft.why] : TOLD[P.id];
 function cover(cut) {
+  const c = P.info.craft; if (c) { // کاردستی اول ساخته‌شده‌اش را نشان می‌دهد
+    const { s, def } = P, st = def.steps[def.last]; hush(); s.step = def.last; s.time = 60; s.dim = 0; paint('cover'); if (world) fly(st, 1.12, cut);
+    $('copy').innerHTML = '<h2></h2><p class="fact"></p><p class="told"></p>'; const [h, f, p] = $('copy').children; h.textContent = c.name; f.textContent = about(c); tell(p, c.told, .5); voiceBtn(c.told); dots(); $('prev').disabled = true; $('next').textContent = 'چه لازم داریم؟'; $('more').hidden = true; return;
+  }
   const { def, s } = P, st = def.steps[0]; hush(); s.step = 0; s.time = 0; s.dim = 0; P.target = st.val ?? null; paint('cover'); if (world) fly(st, 1.16, cut);
   $('copy').innerHTML = '<h2></h2><p class="told"></p>'; $('copy').children[0].textContent = P.info.name; tell($('copy').children[1], TOLD[P.id][0], .5); voiceBtn(TOLD[P.id][0]);
   dots(); $('prev').disabled = true; $('next').textContent = 'بریم ببینیم'; $('more').hidden = true;
 }
+/* وسایل لازم؛ کودک هر کدام را که پیدا کرد علامت می‌زند */
+function kit() {
+  const c = P.info.craft; hush(); paint('kit'); dots(); $('copy').innerHTML = `<h2>اول این‌ها را پیدا کن</h2><div class="needs">${c.needs.map(() => '<label><input type="checkbox"><span></span></label>').join('')}</div>${c.adult ? '<p class="adult"><b>با کمک بزرگ‌تر</b> <span></span></p>' : ''}`;
+  $('copy').querySelectorAll('.needs span').forEach((e, i) => { e.textContent = c.needs[i]; }); if (c.adult) $('copy').querySelector('.adult span').textContent = c.adult; $('copy').querySelectorAll('.needs input').forEach(i => { i.onchange = () => { if (i.checked) hum.bell(2); }; });
+  voiceBtn('اول این‌ها را پیدا کن: ' + c.needs.join('، ') + '. ' + (c.adult || '')); $('prev').disabled = false; $('next').textContent = 'همه را دارم، بسازیم'; $('more').hidden = true;
+}
 /* صفحهٔ پایان: قصه بسته می‌شود و راه سفر بعدی را نشان می‌دهد */
 function finish() {
-  paint('end'); hush(); const last = P.def.steps.length - 1, st = P.def.steps[last]; if (world) fly(st, 1.2); $('copy').innerHTML = '<p class="told big"></p>'; tell($('copy').firstChild, TOLD[P.id][1], .3); voiceBtn(TOLD[P.id][1]);
+  paint('end'); hush(); const last = P.def.steps.length - 1, st = P.def.steps[last]; if (world) fly(st, 1.2); $('copy').innerHTML = '<p class="told big"></p>'; tell($('copy').firstChild, told()[1], .3); voiceBtn(told()[1]);
+  const mine = P.info.craft; if (mine) return finishMake(mine); const kin = makeFor(P.id)[0]; if (kin) $('copy').insertAdjacentHTML('beforeend', `<a class="kin" href="#${kin.id}"><img src="${thumb(kin)}" alt=""><span>خودت بسازش:<b>${kin.name}</b></span></a>`);
   const n = LIVE[LIVE.findIndex(l => l.id === P.id) + 1]; P.next = !n ? 'core' : n.band === P.info.band ? n.id : n.band.id; $('next').textContent = !n ? 'پایان قصه' : n.band === P.info.band ? 'بعدی: ' + n.name : 'بریم به ' + n.band.name; $('more').hidden = false; $('prev').disabled = false; dots(); nam?.cheer(); hum.bell(5);
+}
+function finishMake(c) {
+  P.s.step = P.def.last; P.s.time = 60; const see = LIVE.find(l => l.id === c.see), i = MAKES.findIndex(m => m.id === P.id), n = MAKES[(i + 1) % MAKES.length], done = store.get().includes(P.id);
+  $('copy').firstChild.classList.remove('big'); $('copy').insertAdjacentHTML('afterbegin', '<h2>چرا این‌طور می‌شود؟</h2>'); if (see) $('copy').insertAdjacentHTML('beforeend', `<a class="kin" href="#${see.id}"><img src="thumbs/${see.id}.webp" alt=""><span>در طبیعت ببین:<b>${see.name}</b></span></a>`);
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn did'; b.textContent = done ? 'این را ساخته‌ای' : 'من ساختمش!'; b.disabled = done; b.onclick = () => { store.add(P.id); marks(); b.textContent = 'آفرین به دست‌هایت!'; b.disabled = true; nam?.cheer(); [0, 2, 4, 6].forEach((k, j) => setTimeout(() => hum.bell(k), j * 160)); }; $('copy').append(b);
+  P.next = n.id; $('next').textContent = 'بعدی: ' + n.name; $('more').hidden = false; $('prev').disabled = false; dots(); hum.bell(5);
 }
 function go(i, cut) {
   const { def, s } = P, st = def.steps[i]; hush(); s.step = i; s.time = 0; s.dim = 0; paint('step'); $('more').hidden = true; P.target = st.val ?? null; if (world) fly(st, 1, cut);
-  $('copy').innerHTML = '<h2></h2><p></p><button class="say" type="button">برایم بخوان</button>'; const [h, p, b] = $('copy').children; h.textContent = st.t; p.textContent = st.d; b.hidden = !voice; b.onclick = () => say(st.t + '. ' + st.d); $('copy').scrollTop = 0;
+  $('copy').innerHTML = '<h2></h2><p></p><button class="say" type="button">برایم بخوان</button>'; const [h, p, b] = $('copy').children; h.textContent = st.t; p.textContent = st.d; if (P.info.craft) { const f = document.createElement('p'); f.className = 'fact'; f.textContent = `گام ${fa(i + 1)} از ${fa(def.steps.length)}`; h.before(f); } b.hidden = !voice; b.onclick = () => say(st.t + '. ' + st.d); $('copy').scrollTop = 0;
   $('labels').innerHTML = (st.labels || []).map(() => '<span></span>').join(''); [...$('labels').children].forEach((e, k) => { e.textContent = st.labels[k][3]; e.style.opacity = 0; });
-  dots(); $('prev').disabled = false; $('next').textContent = i === def.steps.length - 1 ? 'یک سؤال کوچک' : 'بعد چه شد؟'; if (def.action?.only !== undefined) $('action').hidden = def.action.only !== i;
+  dots(); $('prev').disabled = false; $('next').textContent = P.info.craft ? i === def.last ? 'تمام شد!' : 'گام بعدی' : i === def.steps.length - 1 ? 'یک سؤال کوچک' : 'بعد چه شد؟'; if (def.action?.only !== undefined) $('action').hidden = def.action.only !== i;
 }
 function dots() { $('dots').querySelectorAll('button').forEach((b, k) => { b.classList.toggle('past', P.page === 'quiz' || P.page === 'end' || (P.page === 'step' && k < P.s.step)); b.toggleAttribute('aria-current', P.page === 'step' && k === P.s.step); }); }
 function quiz() {
@@ -171,8 +192,8 @@ function quiz() {
   $('copy').innerHTML = '<h2></h2><div class="answers"></div><p></p>'; const [h, box, why] = $('copy').children; h.textContent = q.q; $('next').textContent = 'ادامهٔ قصه'; $('prev').disabled = false;
   order.forEach(i => { const b = document.createElement('button'); b.type = 'button'; b.textContent = q.a[i]; b.onclick = () => { if (i) { b.className = 'no'; tone(330, 294, .5, .05); why.textContent = 'این یکی نه. عجله‌ای نیست، دوباره نگاه کن.'; } else { b.className = 'ok'; [523, 659, 784].forEach((f, k) => setTimeout(() => tone(f, f * 1.002, .9, .07), k * 170)); nam?.poke(); why.textContent = 'آفرین! ' + q.why; store.add(P.id); marks(); box.querySelectorAll('button').forEach(x => { x.disabled = true; }); } why.scrollIntoView({ block: 'nearest' }); }; box.append(b); });
 }
-$('next').onclick = () => { if (!P?.def) return; if (P.page === 'end') location.hash = P.next; else if (P.page === 'quiz') finish(); else if (P.page === 'cover') go(0); else if (P.s.step < P.def.steps.length - 1) go(P.s.step + 1); else quiz(); };
-$('prev').onclick = () => { if (!P?.def || P.page === 'cover') return; if (P.page === 'end') quiz(); else if (P.page === 'quiz') go(P.s.step); else if (P.s.step) go(P.s.step - 1); else cover(); };
+$('next').onclick = () => { if (!P?.def) return; if (P.page === 'end') location.hash = P.next; else if (P.page === 'quiz') finish(); else if (P.page === 'cover') P.info.craft ? kit() : go(0); else if (P.page === 'kit') go(0); else if (P.s.step < P.def.steps.length - 1) go(P.s.step + 1); else P.info.craft ? finish() : quiz(); };
+$('prev').onclick = () => { if (!P?.def || P.page === 'cover') return; if (P.page === 'end') P.info.craft ? go(P.def.last) : quiz(); else if (P.page === 'kit') cover(); else if (P.page === 'quiz') go(P.s.step); else if (P.s.step) go(P.s.step - 1); else P.info.craft ? kit() : cover(); };
 $('action').onclick = () => { P.target = null; P.def.action.run(P.s); };
 slider.addEventListener('input', () => { P.target = null; P.s.val = +slider.value; });
 $('close').onclick = e => { e.preventDefault(); if (P) leave(); };
@@ -187,11 +208,11 @@ const watching = () => $('player').classList.contains('watching');
 function watch(v) { $('player').classList.toggle('watching', v); $('watch').setAttribute('aria-pressed', v); $('watch').setAttribute('aria-label', v ? 'برگشت به قصه' : 'فقط تماشا'); $('panel').inert = $('dock').inert = v; if (ctl) { ctl.autoRotate = v && !calm; ctl.autoRotateSpeed = .55; } }
 $('watch').onclick = $('more').onclick = () => watch(!watching());
 addEventListener('keydown', e => {
-  if (e.target.matches('input') || $('card').open || $('finder').open) return;
+  if (e.target.matches('input:not([type=checkbox])') || $('card').open || $('finder').open) return;
   if (P) { if (e.key === 'ArrowLeft') $('next').click(); else if (e.key === 'ArrowRight') $('prev').click(); else if (e.key === 'Escape') watching() ? watch(false) : leave(); }
   else if (e.key === '/') { e.preventDefault(); openFind(); } else if (/^Arrow(Left|Right)$/.test(e.key) && zone?.band) pick(zone, zone.i + (e.key === 'ArrowLeft' ? 1 : -1));
 });
-function stop() { if (!P) return; hush(); watch(false); audio.live = false; P = null; tw = null; $('labels').innerHTML = ''; $('player').hidden = true; $('home').inert = $('top').inert = false; B.classList.remove('playing'); if (ctl) { ctl.enabled = false; world.gl.domElement.style.touchAction = 'pan-y'; } if (on) { const st = on.def.steps[VIEW[on.id][0]]; on.s.step = VIEW[on.id][0]; on.s.time = 0; on.target = st.val ?? null; } }
+function stop() { if (!P) return; hush(); watch(false); audio.live = false; P = null; tw = null; $('labels').innerHTML = ''; $('player').hidden = true; $('home').inert = $('top').inert = $('room').inert = false; B.classList.remove('playing'); if (ctl) { ctl.enabled = false; world.gl.domElement.style.touchAction = 'pan-y'; } if (on && !VIEW[on.id]) { world.scene.remove(on.def.g); on = null; vis = 0; } else if (on) { const st = on.def.steps[VIEW[on.id][0]]; on.s.step = VIEW[on.id][0]; on.s.time = 0; on.target = st.val ?? null; } }
 
 /* لمس اجسام داخل صحنه */
 const ray = new THREE.Raycaster(), pt = new THREE.Vector2(); let down = null, digging = false;
@@ -218,11 +239,11 @@ function frame(now) {
   const total = document.documentElement.scrollHeight - H; let g = 0; for (let i = 0; i < secs.length; i++) { const a = tops[i], b = tops[i + 1] ?? a + total; if (a <= H * .5) g = i + clamp((H * .5 - a) / (b - a)); }
   $('gauge').firstChild.style.top = clamp(g / BANDS.length) * 100 + '%'; B.classList.toggle('past-hero', scrollY > H * .6);
   const id = secs[at].id; if (accent !== id) { accent = id; $('gauge').className = 'gauge ' + id; }
-  const here = P ? P.info.band.id : id; hum.at(here);
-  if (nam) { let sp = null; if (P) sp = watching() ? null : $('namSpot').getBoundingClientRect(); else { let d = 1e9; for (const e of spots) { const r = e.getBoundingClientRect(), q = Math.abs(r.top + r.height / 2 - H * .42); if (q < d) { d = q; sp = r; } } } nam.frame(dt, sp, here, (mt.x + 1) / 2 * W, (1 - mt.y) / 2 * H); }
-  if (!world) return; world.mood(Math.max(0, BANDS.findIndex(b => b.id === here)));
+  const room = !$('room').hidden, here = P ? P.info.band.tone || P.info.band.id : room ? WORKSHOP.tone : id; hum.at(here);
+  if (nam) { let sp = null; if (P) sp = watching() ? null : $('namSpot').getBoundingClientRect(); else if (room) sp = $('roomSpot').getBoundingClientRect(); else { let d = 1e9; for (const e of spots) { const r = e.getBoundingClientRect(), q = Math.abs(r.top + r.height / 2 - H * .42); if (q < d) { d = q; sp = r; } } } nam.frame(dt, sp, here, (mt.x + 1) / 2 * W, (1 - mt.y) / 2 * H); }
+  if (!world || (room && !P)) return; world.mood(Math.max(0, BANDS.findIndex(b => b.id === here)));
   mouse.lerp(mt, 1 - Math.exp(-dt * 3)); const sky = world.sky; sky.uM.value.copy(calm ? v.set(0, 0, 0) : mouse);
-  if (P) { const m = BANDS.indexOf(P.info.band); sky.uA.value = sky.uB.value = m; sky.uE.value = -2; if (P.def) runPlayer(dt, W, H); else { stageScene(P.id, dt); } }
+  if (P) { const m = BANDS.findIndex(b => b.id === here); sky.uA.value = sky.uB.value = m; sky.uE.value = -2; if (P.def) runPlayer(dt, W, H); else { stageScene(P.id, dt); } }
   else {
     let e = -9; tops.forEach((y, i) => { if (i && Math.abs(y / H - .5) < Math.abs(e - .5)) e = y / H, sky.uA.value = i - 1, sky.uB.value = i; });
     sky.uE.value = e < -.45 ? 2 : e > 1.45 ? -2 : 1 - e; if (e < -.45 || e > 1.45) sky.uA.value = sky.uB.value = at;
@@ -270,23 +291,29 @@ let booted = false; const stageOf = id => stages.find(s => s.band.id === id).el;
 function route() {
   const id = decodeURIComponent(location.hash.slice(1)), live = LIVE.find(l => l.id === id), item = ITEMS.find(i => i.id === id), how = { behavior: 'instant' };
   if ($('finder').open) $('finder').close();
+  const make = MAKES.find(m => m.id === id); $('room').hidden = !make && id !== 'workshop'; B.classList.toggle('in-room', !$('room').hidden);
+  if (make) { if ($('card').open) $('card').close(); play(make); return; } if (id === 'workshop') { if ($('card').open) $('card').close(); if (P) stop(); return; }
   if (live) { if ($('card').open) $('card').close(); stageOf(live.band.id).scrollIntoView(how); play(live); return; }
   const was = !!P; if (P) { const b = P.info.band.id; stop(); if (id === b) { stageOf(b).scrollIntoView(how); return; } }
   if (item) { if (!booted) $(item.band.id).scrollIntoView(how); openCard(item); return; } if ($('card').open) $('card').close();
   const el = $(id); if (el?.matches('.band,.hero,.corezone')) el.scrollIntoView(booted && !was ? undefined : how);
 }
-marks(); addEventListener('hashchange', route); route(); booted = true; B.classList.remove('intro'); requestAnimationFrame(frame);
+wire(() => store.get().filter(i => i.startsWith('make-'))); marks(); addEventListener('hashchange', route); route(); booted = true; B.classList.remove('intro'); requestAnimationFrame(frame);
 
 /* برای آزمایش و ساخت تصویرهای کوچک: صحنه را بدون مکث جلو می‌برد */
 self.studio = {
   skip: sec => { const k = P || on; for (let i = 0; i < sec * 30; i++) { T += 1 / 30; advance(k, 1 / 30, T); } vis = 1; if (tw) { cam.position.copy(tw.p1); ctl.target.copy(tw.l1); tw = null; } },
   // یک قاب از صحنه با آسمان همان لایه؛ برای تصویر کوچک انتخابگر
   shot: async (id, w, h, step, sec = 5) => {
-    const k = await fetchScene(id), V = VIEW[id], st = k.def.steps[step ?? V[0]], m = BANDS.findIndex(b => b.live.some(l => l[0] === id)); if (!st) return null;
+    const k = await fetchScene(id), V = VIEW[id] || [k.def.last], st = k.def.steps[step ?? V[0]], m = BANDS.findIndex(b => VIEW[id] ? b.live.some(l => l[0] === id) : b.id === WORKSHOP.tone); if (!st) return null;
     const hide = [...world.scene.children].filter(o => o === hero || o === on?.def.g); hide.forEach(o => { o.visible = false; });
     world.scene.add(k.def.g); k.def.g.visible = true; k.def.g.scale.setScalar(1); k.def.g.position.y = 0; k.s.step = step ?? V[0]; k.s.time = 0; k.target = st.val ?? null; for (let i = 0; i < sec * 30; i++) { T += 1 / 30; advance(k, 1 / 30, T); }
-    let [, c, l] = step === undefined && V[1] ? V : [0, st.cam, st.look]; const f = step === undefined ? 1.05 : 1.2; look.set(...l); cam.position.set(...c).sub(look).multiplyScalar(f).add(look); ctl.target.copy(look); world.ox = world.oy = 0; world.size(w, h, 1); cam.lookAt(look); lights(k);
+    let [, c, l] = step === undefined && V[1] ? V : [0, st.cam, st.look]; const f = step === undefined ? 1.05 : 1.2; look.set(...l); cam.position.set(...c).sub(look).multiplyScalar(f).add(look);
+    if (!VIEW[id] && step === undefined) { // کاردستی: قاب را به اندازهٔ خود کار ببند
+      const b = new THREE.Box3(), o = new THREE.Box3(); k.def.g.updateMatrixWorld(true); k.def.g.children.slice(1).forEach(x => { if (x.visible && !x.isInstancedMesh) x.traverseVisible(y => { if (y.isMesh) { o.setFromObject(y); if (o.max.y < 5.9) b.union(o); } }); }); const z = b.getSize(new THREE.Vector3()), d = cam.position.clone().sub(look).normalize(); b.getCenter(look); cam.position.copy(look).addScaledVector(d, Math.max(1.5, z.y * .5 + z.z * .5 * Math.abs(d.y), Math.hypot(z.x, z.z * .4) * .5 * h / w) / Math.tan(Math.PI / 12) * 1.18 + z.z * .35);
+    }
+    ctl.target.copy(look); world.ox = world.oy = 0; world.size(w, h, 1); cam.lookAt(look); lights(k);
     world.sky.uA.value = world.sky.uB.value = m; world.sky.uE.value = -2; world.mood(m); world.depth.focus = cam.position.distanceTo(look); world.render(0); const url = world.gl.domElement.toDataURL('image/webp', .84); world.scene.remove(k.def.g); hide.forEach(o => { o.visible = true; }); world.size(); return url;
   },
-  go: i => go(i), cover: () => cover(), quiz: () => quiz(), finish: () => finish(), watch: v => watch(v), hum, nam, get state() { return P; }, get on() { return on; }, stages, pick, world, VIEW, BANDS,
+  go: i => go(i), cover: () => cover(), quiz: () => quiz(), finish: () => finish(), watch: v => watch(v), hum, nam, get state() { return P; }, get on() { return on; }, stages, pick, world, VIEW, BANDS, MAKES, WORKSHOP,
 };

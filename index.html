@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#060818">
 <title>زیر و روی زمین</title>
-<meta name="claude:search" content="سایت آموزشی فارسی برای کودکان دربارهٔ پدیده‌های طبیعی. کودک از فضا تا هستهٔ زمین پایین می‌آید، بیست‌وچهار ماکت سه‌بعدی تعاملی مثل آتش‌فشان، زلزله، چرخهٔ آب و دایناسورها را گام‌به‌گام می‌گرداند و بیش از صد پدیده را در کارت‌های سه‌بعدی می‌خواند.">
+<meta name="claude:search" content="سایت آموزشی فارسی برای کودکان دربارهٔ پدیده‌های طبیعی. کودک از فضا تا هستهٔ زمین پایین می‌آید، بیست‌وچهار ماکت سه‌بعدی تعاملی مثل آتش‌فشان، زلزله، چرخهٔ آب و دایناسورها را گام‌به‌گام می‌گرداند، پنجاه کاردستی را با راهنمای سه‌بعدی می‌سازد و بیش از صد پدیده را در کارت‌های سه‌بعدی می‌خواند.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&family=Playpen+Sans+Arabic:wght@300..700&display=swap">
 <link rel="stylesheet" href="css/style.css">
@@ -17,6 +17,7 @@
   <a class="mark" href="#atlas">زیر و روی زمین</a>
   <span class="tally" id="tally"></span>
   <button class="round" id="sound2" type="button" aria-label="صدا"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V15H8L13 19V5L8 9ZM16.500 9Q18.500 12 16.500 15M19 6.500Q22.500 12 19 17.500"/></svg></button>
+  <a class="pill shop" href="#workshop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 8.500L20 18M8.500 15.500L20 6M6 4A2.500 2.500 0 1 0 6 9A2.500 2.500 0 1 0 6 4M6 15A2.500 2.500 0 1 0 6 20A2.500 2.500 0 1 0 6 15"/></svg>کارگاه<span class="wide"> کاردستی</span></a>
   <button class="pill" id="openFind" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4A7 7 0 1 0 11 18A7 7 0 1 0 11 4M16.200 16.200L20.500 20.500"/></svg>همهٔ <span id="total"></span> پدیده</button>
 </header>
 <nav class="gauge" id="gauge" aria-label="لایه‌های زمین"></nav>
@@ -26,7 +27,7 @@
       <i class="spot" data-nam></i>
       <h1><span>زیر و روی</span> <span>زمین</span></h1>
       <p id="prologue"></p>
-      <div class="acts"><a class="btn" id="begin" href="#space">قصه را شروع کن</a><button class="btn soft" id="random" type="button">یکی را شانسی نشانم بده</button></div>
+      <div class="acts"><a class="btn" id="begin" href="#space">قصه را شروع کن</a><a class="btn soft" href="#workshop">برویم کارگاه کاردستی</a><button class="btn soft" id="random" type="button">یکی را شانسی نشانم بده</button></div>
     </div>
   </section>
   <main id="bands"></main>
@@ -35,10 +36,20 @@
     <h2 id="endT"></h2>
     <p class="told" id="endP"></p>
     <p id="progress"></p>
-    <div class="acts"><a class="btn" href="#atlas">برگرد به فضا</a></div>
+    <div class="acts"><a class="btn" href="#workshop">حالا خودت بساز</a><a class="btn soft" href="#atlas">برگرد به فضا</a></div>
     <p class="small">ماکت‌ها برای دیده شدن ساده و بزرگ‌نمایی شده‌اند و اندازه‌ها واقعی نیستند. نقشهٔ خشکی‌ها از Natural Earth است.</p>
   </footer>
 </div>
+
+<section id="room" class="workshop" hidden aria-labelledby="roomT">
+  <header class="room-head">
+    <i class="spot" id="roomSpot"></i>
+    <div><h1 id="roomT">کارگاه نم‌نم</h1><p>چیزهایی را که در سفر دیدی، حالا با دست‌های خودت بساز. هر کاردستی یک ماکت سه‌بعدی دارد که گام‌به‌گام جلوی چشمت ساخته می‌شود؛ بچرخانش و هر گام را هر چند بار که خواستی ببین.</p></div>
+    <a class="round" href="#atlas" aria-label="برگشت به قصه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></a>
+  </header>
+  <div class="sift" id="sift"><div id="ages" role="group" aria-label="سن"></div><div id="kinds" role="group" aria-label="دسته"></div><p><span id="count" aria-live="polite"></span> <b id="made"></b></p></div>
+  <div id="shelves"></div>
+</section>
 
 <section id="player" hidden aria-live="polite">
   <div class="labels" id="labels"></div>
