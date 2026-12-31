@@ -72,7 +72,7 @@ svg{display:block}
 .band{position:relative;padding-bottom:19vh}
 .stage{position:relative;height:100svh;min-height:640px;display:grid;grid-template-columns:minmax(330px,33%) minmax(0,1fr);grid-template-rows:auto 1fr auto;padding:104px var(--pad) 40px;touch-action:pan-y;cursor:grab;user-select:none}
 .stage:active{cursor:grabbing}
-.stage::before{content:"";position:absolute;z-index:-1;right:0;top:0;width:50%;height:100%;pointer-events:none;background:radial-gradient(ellipse at 88% 88%,rgb(var(--deepc)/.7),rgb(var(--deepc)/.36) 38%,rgb(var(--deepc)/0) 62%),radial-gradient(ellipse at 88% 10%,rgb(var(--deepc)/.5),rgb(var(--deepc)/0) 42%)}
+.stage::before{content:"";position:absolute;z-index:-1;right:0;top:0;width:50%;height:100%;pointer-events:none;background:radial-gradient(ellipse at 88% 88%,rgb(var(--deepc)/.7),rgb(var(--deepc)/.36) 38%,rgb(var(--deepc)/0) 62%),radial-gradient(ellipse at 88% 10%,rgb(var(--deepc)/.5),rgb(var(--deepc)/0) 42%);mask-image:linear-gradient(transparent,#000 16%,#000 80%,transparent)}
 .band-head{grid-column:1;display:grid;gap:4px}
 .band-head h2{font-weight:300;font-size:clamp(28px,2.500vw,40px)}
 .band-head p{font-size:16px;max-width:26em;line-height:1.8}
@@ -166,7 +166,7 @@ dialog[open]{animation:pop .7s var(--ease)}dialog[open]::backdrop{animation:fade
 #cardArt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:drift 14s ease-in-out infinite alternate}
 @keyframes drift{from{transform:scale(1.02)}to{transform:scale(1.1) translateX(-1.5%)}}
 #cardArt::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 25% 15%,rgb(255 255 255/.28),rgb(255 255 255/0) 50%),linear-gradient(to right,rgb(var(--deepc)),rgb(var(--deepc)/0) 30%)}
-.card-copy{display:flex;flex-direction:column;justify-content:center;gap:18px;padding:70px 40px 40px}
+.card-copy{position:relative;margin-right:-2px;background:rgb(var(--deepc));display:flex;flex-direction:column;justify-content:center;gap:18px;padding:70px 40px 40px}
 .card-copy h2{font-size:clamp(34px,3.800vw,56px)}.card-copy p{font-size:19px;line-height:2.050}
 .card-copy .say{align-self:start}.card-copy .nav{margin-top:14px}
 #cardClose{position:absolute;z-index:2;top:20px;left:20px}
@@ -193,7 +193,7 @@ dialog[open]{animation:pop .7s var(--ease)}dialog[open]::backdrop{animation:fade
   .hero-text{max-width:none;justify-content:end;padding:60px 20px 44px}.hero h1{font-size:clamp(58px,19.500vw,96px)}.hero p{margin:14px 0 22px;font-size:16px}
   .hero-text::before{content:"";position:absolute;z-index:-1;inset:45% 0 0;background:linear-gradient(rgb(6 8 24/0),rgb(6 8 24/.85) 45%)}
   .stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto auto;padding:74px 20px 22px;gap:14px}
-  .stage::before{width:100%;top:auto;bottom:0;height:62%;background:linear-gradient(rgb(var(--deepc)/0),rgb(var(--deepc)/.78) 45%,rgb(var(--deepc)/0))}
+  .stage::before{mask-image:none;width:100%;top:auto;bottom:0;height:62%;background:linear-gradient(rgb(var(--deepc)/0),rgb(var(--deepc)/.78) 45%,rgb(var(--deepc)/0))}
   .band-head,.feature,.picks{grid-column:1}.band-head p{display:none}.feature{grid-row:3;gap:8px}.feature h3{font-size:clamp(38px,11.500vw,58px)}.feature p{font-size:16px}
   .picks{grid-row:4;justify-self:stretch;overflow-x:auto;scrollbar-width:none;border-radius:22px;padding:6px}.picks li{flex:1 0 60px}.picks li:has([aria-current=true]){flex-grow:1.6}.picks button,.picks [aria-current=true]{width:100%;height:56px;border-radius:16px}.picks button::after{border-radius:16px}
   .track{gap:12px;padding-inline:20px;scroll-padding-inline:20px}.track li{flex-basis:178px}.tile{height:236px;border-radius:22px}.tile b{font-size:17px;inset:auto 15px 12px}.shelf-head .round{display:none}.shelf-head{padding-inline:20px}
@@ -206,7 +206,7 @@ dialog[open]{animation:pop .7s var(--ease)}dialog[open]::backdrop{animation:fade
   .dock{grid-column:1;grid-row:3;gap:8px}.slider{padding:7px 16px 2px;border-radius:22px}.ends{display:none}.act{padding-inline:16px;font-size:15px;min-height:52px}
   .fail{grid-column:1}.telemetry{top:70px;left:16px;gap:10px}.telemetry canvas{width:84px;height:84px}.readout{font-size:13px}.readout b{font-size:20px}
   .labels span{font-size:12.500px;padding:2px 10px}.hint{grid-column:1;grid-row:2;font-size:14px;padding:0}
-  .card-in{grid-template-columns:minmax(0,1fr);grid-template-rows:min(38dvh,300px) auto;min-height:0}.card-copy{padding:20px 24px 24px;gap:10px}.card-copy p{font-size:17px;line-height:1.9}#cardArt::after{background:linear-gradient(to top,rgb(var(--deepc)),rgb(var(--deepc)/0) 40%)}#card{border-radius:28px}
+  .card-in{grid-template-columns:minmax(0,1fr);grid-template-rows:min(38dvh,300px) auto;min-height:0}.card-copy{margin:-2px 0 0;padding:20px 24px 24px;gap:10px}.card-copy p{font-size:17px;line-height:1.9}#cardArt::after{background:linear-gradient(to top,rgb(var(--deepc)),rgb(var(--deepc)/0) 40%)}#card{border-radius:28px}
   #found section{grid-template-columns:minmax(0,1fr);gap:6px}.find-head input{height:58px}#found ul{columns:150px}#found a{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
