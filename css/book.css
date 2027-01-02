@@ -39,9 +39,9 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background:ra
 .shut .tabs a{opacity:0;visibility:hidden}.single .tabs{display:none}.single .block::after{content:none}
 
 /* اجزای مشترک روی کاغذ */
-:where(.pg,.panel,.card-copy,#finder,.map-head,#mapInfo,#mapList) .btn.btn{background:var(--acc);color:#fff9ea;border-radius:12px;box-shadow:0 3px 0 rgb(40 20 10/.35);transition:translate .15s,box-shadow .15s,filter .2s}
-:where(.pg,.panel,.card-copy,#finder,.map-head,#mapInfo,#mapList) .btn.btn:hover{filter:brightness(1.12)}:where(.pg,.panel,.card-copy,.map-head,#mapInfo) .btn.btn:active{translate:0 3px;box-shadow:none;transform:none}
-:where(.pg,.panel,.card-copy,#finder,.map-head,#mapInfo,#mapList) .btn.btn.soft{background:rgb(120 80 40/.13);color:var(--ink);box-shadow:none;backdrop-filter:none}
+:where(.pg,.panel,#finder,.map-head,#mapInfo,#mapList) .btn.btn{background:var(--acc);color:#fff9ea;border-radius:12px;box-shadow:0 3px 0 rgb(40 20 10/.35);transition:translate .15s,box-shadow .15s,filter .2s}
+:where(.pg,.panel,#finder,.map-head,#mapInfo,#mapList) .btn.btn:hover{filter:brightness(1.12)}:where(.pg,.panel,.map-head,#mapInfo) .btn.btn:active{translate:0 3px;box-shadow:none;transform:none}
+:where(.pg,.panel,#finder,.map-head,#mapInfo,#mapList) .btn.btn.soft{background:rgb(120 80 40/.13);color:var(--ink);box-shadow:none;backdrop-filter:none}
 .pg .btn{min-height:46px;font-size:16px;padding:4px 22px;flex:none;align-self:start}
 .pg h2{font-size:clamp(25px,min(7.500cqh,9.500cqw),50px);line-height:1.3;color:var(--acc)}.pg h3{font-size:clamp(18px,min(4.200cqh,6.200cqw),28px)}.pg :is(h2,h3) small{font:600 15px/1.4 Vazirmatn,Tahoma,sans-serif;color:var(--ink2);margin-inline-start:12px}
 .pg p{line-height:1.95}.pg .told{font-size:clamp(16px,3.100cqh,22px)}.pg .spot{width:clamp(72px,17cqh,132px);height:clamp(72px,17cqh,132px)}
@@ -96,17 +96,17 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background:ra
 #player .panel::after{content:"";position:absolute;top:8px;bottom:0;left:-26px;width:52px;background:var(--coil) center top/52px 34px repeat-y;pointer-events:none;filter:drop-shadow(0 3px 2px rgb(40 20 5/.4))}
 .p-top,.dock,.hint,.reel,.telemetry{grid-column:2}.telemetry{left:26px}.labels{z-index:0}#player .p-top .round,.modes{background:rgb(28 18 12/.55)}
 #player.watching .panel{opacity:0!important;visibility:hidden}
-.panel .copy h2{color:var(--acc);font-size:clamp(28px,2.700vw,46px)}.panel .copy{overflow:auto;min-height:0;scrollbar-width:thin;scrollbar-color:rgb(90 60 35/.5) transparent!important}.know .panel .copy{padding:6px 0 6px 14px}.panel .nav{margin:0!important;flex-wrap:wrap}.panel .nav .round,.card-copy .nav .round{background:rgb(120 80 40/.16);color:var(--ink);backdrop-filter:none}.panel .nav .round:hover,.card-copy .nav .round:hover{background:var(--acc);color:#fff9ea}
+.panel .copy h2{color:var(--acc);font-size:clamp(28px,2.700vw,46px)}.panel .copy{overflow:auto;min-height:0;scrollbar-width:thin;scrollbar-color:rgb(90 60 35/.5) transparent!important}.know .panel .copy{padding:6px 0 6px 14px}.panel .nav{margin:0!important;flex-wrap:wrap}.panel .nav .round{background:rgb(120 80 40/.16);color:var(--ink);backdrop-filter:none}.panel .nav .round:hover{background:var(--acc);color:#fff9ea}
 .panel .answers button{background:rgb(255 252 240/.8);border-radius:10px;backdrop-filter:none;box-shadow:0 2px 5px -1px rgb(80 45 15/.4)}.panel .answers button:hover{background:#fff}.panel .answers .ok{color:#fff9ea}
 .panel .jobs li::before{background:rgb(120 80 40/.18)}.panel .jobs .done::before{background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff8e6' stroke-width='3.500' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.500L10 17.500L19 7'/%3E%3C/svg%3E") center/62% no-repeat}.panel .graph{background:rgb(255 252 240/.7);border-radius:8px;backdrop-filter:none}.panel .graph line{stroke:var(--ink)}
 .panel .needs input{border-color:var(--ink2);border-radius:6px}.panel .needs input:checked{background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff8e6' stroke-width='3.500' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.500L10 17.500L19 7'/%3E%3C/svg%3E") center/80%}.panel .copy .adult{background:rgb(255 210 120/.4);border-radius:8px}.panel .did:disabled{background:rgb(120 80 40/.18);color:var(--ink)}.panel .kin img{border-radius:6px}
 .know .panel .copy h3{color:var(--acc)}.panel .spot{align-self:start}
 
 /* کارت پدیده: دو صفحهٔ روبه‌رو */
-dialog{color:var(--ink)}dialog::backdrop{background:rgb(18 9 5/.8);backdrop-filter:none}#card{--hi:var(--acc);background:var(--paper) #f0e4ca;border-radius:8px;overflow:visible}.card-in{position:relative;padding:18px;gap:0 52px;grid-template-columns:1.250fr 1fr}
-#cardArt{border-radius:5px;box-shadow:0 0 0 6px #fffaf0,0 3px 12px rgb(80 45 15/.5)}#cardArt::after{content:none}.card-copy{margin:0;padding:52px 4px 0 14px;background:none}.card-copy h2{color:var(--acc)}.card-copy .nav{bottom:0;margin:auto 0 0;padding:14px 0 6px;background:linear-gradient(rgb(240 228 202/0),#f0e4ca 30%)}
-.rings{position:absolute;top:14px;bottom:10px;width:52px;right:calc(18px + (100% - 88px)*.55556);background:var(--coil) center top/52px 34px repeat-y;background-repeat:round}
-#cardClose,#findClose,#mapClose,#mapInfo .round{background:rgb(120 80 40/.16);color:var(--ink);backdrop-filter:none}:is(#cardClose,#findClose,#mapClose):hover{background:var(--ink);color:#fff9ea}
+dialog{color:var(--ink)}dialog::backdrop{background:rgb(18 9 5/.8);backdrop-filter:none}
+
+
+#findClose,#mapClose,#mapInfo .round{background:rgb(120 80 40/.16);color:var(--ink);backdrop-filter:none}:is(#findClose,#mapClose):hover{background:var(--ink);color:#fff9ea}
 .kins img{border-radius:6px}
 
 /* نمایه (جست‌وجو) */
@@ -129,9 +129,33 @@ dialog{color:var(--ink)}dialog::backdrop{background:rgb(18 9 5/.8);backdrop-filt
   #player,#player.know{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto auto;padding:10px 0 0;gap:8px}.p-top,.dock,.hint,.reel{grid-column:1;margin-inline:14px}.dock{grid-row:3}#player .reel{grid-row:4;margin-block:0 20px}
   #player .panel,#player.know .panel{grid-column:1;grid-row:5!important;margin:0;padding:24px 18px 14px;gap:10px;background:linear-gradient(rgb(70 40 15/.34),transparent 34px),var(--paper) #f0e4ca}#player .panel::after{top:-20px;bottom:auto;left:0;right:0;width:auto;height:40px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 40'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cellipse cx='20' cy='32' rx='5' ry='4.500' fill='%231d120c' opacity='.8'/%3E%3Cpath d='M20 32C8 30 7 20 7 12S9 3 15 3' stroke='%236d5a3c' stroke-width='6'/%3E%3Cpath d='M20 32C8 30 7 20 7 12S9 3 15 3' stroke='%23d9b978' stroke-width='4'/%3E%3Cpath d='M12 27C7 23 6.500 17 6.500 12S8 4 12 3' stroke='%23fff3cf' stroke-width='1.400'/%3E%3C/g%3E%3C/svg%3E") center/34px 40px repeat-x;background-repeat:round}
   #player:is(.quiz,.end) .reel,#player:is(.quiz,.end,.cover,.kit) .dock{display:none}#namSpot{position:fixed;top:64px;right:14px}
-  .card-in{grid-template-columns:minmax(0,1fr);grid-template-rows:min(38dvh,330px) minmax(0,1fr);padding:14px;gap:0}.rings{display:none}.card-copy{padding:18px 6px 0}
+
   #map{padding:10px 12px 14px}.map-head{flex-wrap:wrap;gap:8px}.map-head p{display:none}.map-head .btn{min-height:44px;padding:4px 14px;font-size:14px}#mapInfo{inset:auto 0 0;width:auto;max-height:54dvh;border-radius:10px 10px 0 0}#mapInfo>img{height:120px}.map-zoom{display:none}#mapList{padding:4px 16px 30px}#mapList ul{grid-template-columns:minmax(0,1fr)}
 }
 @media(prefers-reduced-motion:reduce){.tome{transition:none}}
 @media print{@page{size:A4;margin:12mm}html,body{height:auto;background:#fff!important;color:#222;overflow:visible!important}body::before{content:none}body>:not(#book){display:none!important}#book{display:block}.owner::after{content:"";display:inline-block;width:60mm;margin-inline-start:3mm;border-bottom:1px dotted #555}
   #bookEarth section{padding:4mm 0;border-top:1px solid #bbb}#bookEarth h3{break-after:avoid;margin-bottom:3mm}#bookEarth small{font-size:10pt;margin-inline-start:4mm}#bookEarth ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,1fr);gap:4mm 3mm}#bookEarth li{break-inside:avoid;text-align:center}#bookEarth li b{font-size:8pt;font-weight:600}.stamp{display:block;width:auto;height:20mm;mask:none;outline:1px dashed #999;background:none!important;print-color-adjust:exact}.on .stamp{padding:1mm;outline-style:solid}#bookEarth .sr{display:none}}
+
+/* صفحهٔ هر پدیده */
+.article .ink{overflow:auto;scrollbar-width:thin;scrollbar-color:rgb(90 60 35/.45) transparent}.pg.article.r .ink{gap:clamp(6px,1.600cqh,15px);padding-inline-start:4px}
+.crumb{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:30px;font-weight:600;color:var(--ink2)}.crumb a{padding:4px 0;color:var(--acc);text-decoration:underline;text-decoration-thickness:1.500px;text-underline-offset:6px}.crumb .say{margin:0}
+.pg.article.r h2{font-size:clamp(28px,min(8.200cqh,11cqw),60px);line-height:1.25}
+.ask{display:flex;align-items:center;gap:14px}.ask .spot{flex:none;width:clamp(54px,11cqh,88px);height:clamp(54px,11cqh,88px)}.ask p{font-family:var(--tale);font-weight:600;font-size:clamp(18px,min(3.700cqh,5.600cqw),28px);line-height:1.6;text-wrap:balance}
+.pg.article .told{font-size:clamp(17px,min(3.100cqh,4.600cqw),23px);line-height:1.9}
+.pg.article h3{color:var(--acc)}.pg.article.r h3{font-size:clamp(17px,3.300cqh,24px);padding-top:clamp(4px,1.400cqh,14px);border-top:2px dotted rgb(90 60 35/.35)}
+.how{list-style:none;margin:0;padding:0;counter-reset:h;display:grid;gap:clamp(6px,1.600cqh,16px)}.how li{counter-increment:h;display:grid;grid-template-columns:auto 1fr;column-gap:14px}
+.how li::before{content:counter(h,persian);grid-row:span 2;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:var(--acc);color:#fff9ea;font-weight:700;font-size:19px;margin-top:3px}
+.how b{font-size:clamp(16px,2.700cqh,20px);line-height:1.6}.how span{font-size:clamp(15px,2.450cqh,18px);line-height:1.8}
+/* نقاشی‌ها زمینهٔ شفاف دارند و مستقیم روی کاغذ می‌نشینند */
+.pg.article.l .ink{inset:0 0 46px 0;padding:0 44px 4px 26px;gap:clamp(6px,1.300cqh,12px)}
+.plate{position:relative;flex:none;height:clamp(200px,47cqh,460px);margin:0 -44px 0 -26px}.plate>img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 50%;padding:6px 30px 0 20px}
+.plate .film{inset:0;mask:linear-gradient(#000 0 0)}.plate .film-bar{padding:40px 60px 10px 92px}.plate.moving>img{opacity:.0}.plate .film-cap{font-size:17px}
+.view{position:absolute;z-index:3;top:14px;left:20px;display:flex;padding:3px;border-radius:12px;background:rgb(30 18 10/.72)}.view button{min-height:44px;padding:0 15px;border:0;border-radius:9px;background:none;color:#fff3dc;font-weight:600;font-size:15px}.view [aria-pressed=true]{background:#fff6e2;color:#2a1a10}
+.pg .by{margin-top:-6px;font-size:13px;line-height:1.6;color:var(--ink2)}.by a{text-decoration:underline;text-underline-offset:4px}
+.pg.article section{flex:none;display:block}.pg.article section h3,.linked h3{font-size:clamp(16px,2.900cqh,21px);line-height:1.5}.pg.article section p{font-size:clamp(14.500px,2.250cqh,17px);line-height:1.8}
+.notes2{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px}.pg.article .more{padding:10px 16px 12px;border-radius:6px;background:rgb(255 252 240/.6);box-shadow:inset 0 0 0 1.500px color-mix(in srgb,var(--acc) 45%,transparent)}
+.linked{display:flex;align-items:center;gap:14px;margin-top:auto}.linked h3{flex:none;font-size:15px!important}.linked ul{list-style:none;margin:0;padding:0;display:flex;gap:14px;flex:1;min-width:0}.linked li{min-width:0}.linked a{display:flex;align-items:center;gap:8px;min-height:44px}.linked img{width:46px;height:38px;object-fit:cover;border-radius:5px;flex:none}.linked b{font-size:14px;line-height:1.4}
+.copy .asked{font-family:var(--tale);font-weight:600;color:var(--acc);font-size:clamp(20px,1.800vw,30px);line-height:1.6}
+.single .pg.article.l .ink{padding:0 40px 4px 18px}.single .plate{margin:0 -40px 0 -18px;height:min(38cqh,300px)}
+@container (max-width:520px){.notes2{grid-template-columns:1fr}.linked{flex-wrap:wrap;gap:4px 12px}.linked h3{width:100%}.linked b{font-size:13px}.how li::before{width:32px;height:32px;font-size:16px}}
+.real{margin:0}.real img{display:block;width:100%;height:clamp(150px,30vh,300px);object-fit:cover;border-radius:5px;box-shadow:0 0 0 5px #fffaf0,0 3px 10px rgb(80 45 15/.45)}.real figcaption{margin-top:9px;font-size:13px;line-height:1.6;color:var(--ink2)}.real a{pointer-events:auto;text-decoration:underline;text-underline-offset:4px}

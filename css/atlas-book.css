@@ -1,0 +1,71 @@
+/* کتاب اطلس: هر صفحه A4، دو صفحه روی یک برگ. اندازه‌های نوشته فقط همین‌هاست */
+@page{size:420mm 297mm;margin:0}
+:root{--chapter:46pt;--title:32pt;--topic:25pt;--sub:15pt;--lead:15pt;--short:13.500pt;--body:12pt;--small:10pt;--note:8.5pt;--figure:40pt}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html,body{margin:0;background:#777}body{font:400 var(--body)/1.9 Vazirmatn,Tahoma,sans-serif}
+h1,h2,h3,p,ol,ul,figure{margin:0;padding:0}ol,ul{list-style:none}p{text-wrap:pretty}em,i{font-style:normal}
+h1,h2,.num>b,footer b,.list em{font-family:Lalezar,Vazirmatn;font-weight:400}h1{font-size:var(--chapter);line-height:1.25}h2{font-size:var(--title);line-height:1.3}.tt{font-size:var(--topic)}h3{font-size:var(--sub);font-weight:800;line-height:1.5}
+h1,h2,h3{color:var(--acc);text-wrap:balance}
+.sheet{position:relative;width:420mm;height:296.800mm;overflow:hidden;break-inside:avoid}.sheet+.sheet{break-before:page}
+.page{position:absolute;top:0;width:210mm;height:297mm;background:var(--bg);color:var(--ink);overflow:hidden}.rt{right:0}.lt{left:0}
+.pat{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--acc);stroke-width:.45;stroke-linecap:round;stroke-linejoin:round}.pat .f{fill:var(--acc);stroke:none}
+.in{position:absolute;inset:24mm 22mm 25mm;display:flex;flex-direction:column}
+footer{position:absolute;bottom:10mm;left:22mm;right:22mm;display:flex;gap:4mm;align-items:baseline;font-size:var(--small)}footer b{font-size:14pt;color:var(--acc)}.lt footer{flex-direction:row-reverse}
+.lead{font-size:var(--lead);line-height:2;font-weight:500;max-width:150mm}
+/* صفحهٔ عکس و نام موضوع */
+.k-photo .name{position:absolute;right:0;left:0;bottom:0}.name p{font-size:var(--body)}
+/* تصویر آغاز زیر نوشته؛ لبه‌هایش همیشه در رنگ صفحه محو می‌شود */
+.scene{position:absolute;inset:0;overflow:hidden}.scene img{position:absolute;top:0;right:0;width:100%;height:100%;object-fit:cover}.scene::after{content:"";position:absolute;inset:0}
+.scene.wide img{height:215mm}.mir img{transform:scaleX(-1)}
+.scene::after{background:linear-gradient(to right,var(--bg),color-mix(in srgb,var(--bg) 55%,transparent) 7%,transparent 17%),linear-gradient(transparent 52%,color-mix(in srgb,var(--bg) 70%,transparent) 74%,var(--bg) 86%)}.scene.wide::after{background:linear-gradient(to right,var(--bg),color-mix(in srgb,var(--bg) 55%,transparent) 7%,transparent 17%),linear-gradient(transparent 40%,color-mix(in srgb,var(--bg) 72%,transparent) 60%,var(--bg) 72%)}
+.clear .page{background:none}.under{position:absolute;inset:0}.under img{width:100%;height:100%;object-fit:cover;display:block}.under::after{content:"";position:absolute;inset:0;background:linear-gradient(to left,transparent 49%,color-mix(in srgb,var(--bg) 62%,transparent) 56%,color-mix(in srgb,var(--bg) 92%,transparent) 63%,color-mix(in srgb,var(--bg) 95%,transparent)),linear-gradient(transparent 52%,color-mix(in srgb,var(--bg) 70%,transparent) 74%,var(--bg) 86%)}
+/* پانویس: شکل اصلی اسم‌های خاص */
+.notes{position:absolute;bottom:18.5mm;left:22mm;right:22mm;display:flex;flex-wrap:wrap;gap:.6mm 6mm;font-size:var(--note);line-height:1.5}.notes::before{content:"";flex:0 0 100%;height:0;border-top:.2mm solid currentColor;opacity:.35;margin-bottom:.6mm}.notes :is(i,bdi){display:inline!important}.notes i{font-style:normal;font-weight:700;color:var(--acc);margin-left:1.2mm}sup{font-size:.62em;line-height:0;vertical-align:super;color:var(--acc);font-weight:700;margin-right:.3mm}
+/* تصویر کامل: خودِ تصویر پس‌زمینهٔ همهٔ صفحه است، بدون محو شدن در رنگ */
+.under.whole::after{background:none}.under.v2::after{background:linear-gradient(to left,transparent 42%,color-mix(in srgb,var(--bg) 62%,transparent) 51%,color-mix(in srgb,var(--bg) 84%,transparent) 60%),linear-gradient(transparent 60%,color-mix(in srgb,var(--bg) 88%,transparent) 84%)}.full::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 86%,color-mix(in srgb,var(--bg) 82%,transparent) 95%)}.full{position:absolute;inset:0}.full img{width:100%;height:100%;object-fit:cover;display:block}
+.down .art.corner{margin:0 -22mm -25mm}.corner img{object-position:-5mm calc(100% + 6mm)}.d3 .wt{fill:#fff}
+.cutout{position:absolute;width:232mm;right:-44mm;top:-30mm}
+/* صفحهٔ آغاز و نمودار */
+.k-intro .in{justify-content:center;gap:13mm}.k-intro .sp img{width:46mm}.k-introfig .in,.k-fig .in{justify-content:space-evenly;gap:8mm}
+.num{display:flex;gap:7mm;align-items:center;max-width:150mm}.num>b{flex:none;font-size:var(--figure);line-height:1.1;color:var(--acc)}.see p{max-width:135mm}
+/* هر پدیده یک صفحه: تصویر جای خالی را پر می‌کند و متن همیشه هم‌اندازه است */
+.k-topic .in{gap:9mm}.k-topic.down .in{flex-direction:column-reverse}.pic{flex:1 1 0;min-height:0;position:relative}.pic img{position:absolute;inset:0;width:100%;height:100%}.art{mix-blend-mode:multiply;margin:-10mm -11mm 0}.down .art{margin:0 -11mm -6mm}.art img{object-fit:contain}
+.web{margin:-24mm -22mm 0}.web img{object-fit:cover}.web::after{content:"";position:absolute;inset:80% 0 -1px;background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 60%,transparent) 62%,var(--bg))}.down .web::after{inset:-1px 0;background:linear-gradient(var(--bg),color-mix(in srgb,var(--bg) 60%,transparent) 7%,transparent 18%),linear-gradient(to top,var(--bg),color-mix(in srgb,var(--bg) 88%,transparent) 17mm,transparent 30mm)}.down .web{margin:0 -22mm -25mm}
+.short{font-size:var(--short);font-weight:500;max-width:155mm;margin-top:2mm}.steps{display:grid;grid-template-columns:1fr 1fr;gap:4mm 10mm;margin:6mm 0}.steps.s3{grid-template-columns:repeat(3,1fr);gap:7mm}.steps li{line-height:1.8}.steps b{display:block;color:var(--acc);font-weight:800}.more{max-width:155mm}
+.ph{display:grid;place-items:center;text-align:center;background:color-mix(in srgb,var(--acc) 12%,transparent);font-size:var(--sub);font-weight:800;color:var(--acc)}.ph small{display:block;font-weight:400;font-size:var(--small)}
+/* داستان‌ها: دو تا در هر صفحه */
+.k-stories .in{justify-content:space-around;gap:10mm}.story{display:grid;grid-template-columns:74mm 1fr;gap:9mm;align-items:center}.story.flip{grid-template-columns:1fr 74mm}.story.flip img{order:2}.story img{width:100%;max-height:88mm;object-fit:contain}.story.one{grid-template-columns:1fr;gap:6mm}.story.one img{height:125mm;max-height:none}.story p+p{margin-top:3mm}.story p b{font-weight:800;color:var(--acc)}.story .tt{font-size:var(--topic);margin-bottom:1mm}
+.n{display:inline-grid;place-items:center;width:9mm;height:9mm;border-radius:50%;background:var(--acc);color:var(--bg);font-size:15pt;line-height:1;margin-left:3mm;vertical-align:1mm}
+/* نمودارها */
+.fig h3{margin-bottom:4mm}.fig svg{display:block;width:100%;height:auto;overflow:visible}.fig figcaption{font-size:var(--small);margin-top:3mm}
+.fig text{font:400 10.600px Vazirmatn;fill:var(--ink);text-anchor:middle;direction:rtl}.fig .b{font-weight:800}.fig .r{text-anchor:start}.fig .l{text-anchor:end}.fig .soft{fill:color-mix(in srgb,var(--acc) 26%,transparent)}.fig .ln{fill:none;stroke:var(--ink);stroke-width:.7;opacity:.55}.fig .pt{fill:var(--acc);stroke:var(--bg);stroke-width:1.500}.fig .w{fill:#fff}.fig .k{fill:#2b1a08}.fig .nn circle{fill:var(--acc);stroke:#fff;stroke-width:1}.fig .nn text{font:400 10px Lalezar;fill:#fff}.ar path{stroke:#fff;stroke-width:2.200;fill:none}.ar .hd{fill:#fff;stroke:none}
+.f-bars .row{display:flex;align-items:center;gap:3mm;margin-bottom:3.500mm;line-height:1.5}.f-bars span{flex:0 0 45mm}.f-bars i{flex:0 0 calc(var(--w)*.48);height:6mm;background:var(--acc);border-radius:1mm}.f-bars b{flex:1;font-weight:700}
+.f-table table{width:100%;border-collapse:collapse;line-height:1.6}.f-table :is(th,td){text-align:right;vertical-align:top;padding:3mm 0 3mm 4mm;border-bottom:.25mm solid color-mix(in srgb,var(--acc) 35%,transparent)}.f-table thead th{font-weight:400;font-size:var(--small)}.f-table tbody th{font-weight:800;white-space:nowrap}
+.dots{display:inline-flex;gap:1mm;margin-left:2mm;vertical-align:-.6mm}.dots i{width:4mm;height:4mm;border-radius:50%;border:.2mm solid #2c214055}.hour svg{display:inline!important;width:5mm!important;height:5mm!important;margin-left:1.500mm;vertical-align:-1.200mm;fill:none;stroke:#b06a00;stroke-width:2}.hour .f{fill:var(--acc);stroke:none}
+.f-steps ol{display:grid;gap:6mm}.f-steps li{position:relative;padding-right:12mm}.f-steps li::before{content:"";position:absolute;right:1mm;top:2mm;width:5mm;height:5mm;border-radius:50%;background:var(--acc)}.f-steps li:not(:last-child)::after{content:"";position:absolute;right:3.200mm;top:9mm;bottom:-6mm;width:.6mm;background:var(--acc);opacity:.45}.f-steps b{font-weight:800;color:var(--acc)}
+.ring{position:relative;width:146mm;aspect-ratio:1;margin:0 auto}.ring svg{position:absolute;inset:0}.ring .arc{fill:none;stroke:var(--acc);stroke-width:2}.ring .hd{fill:var(--acc)}.ring span{position:absolute;translate:-50% -50%;width:40mm;text-align:center;font-weight:600;line-height:1.6}.ring h3{position:absolute;inset:0;margin:0!important;display:grid;place-items:center;padding:0 48mm;text-align:center}
+/* نقشهٔ جریان‌ها */
+.f-map svg{background:#0e6490;border-radius:3mm;overflow:hidden}.land path{fill:#f3e6c8}.land .lake{fill:#0e6490}.grat path{stroke:#fff;stroke-opacity:.2;stroke-width:.35}.grat .eq{stroke-opacity:.6;stroke-dasharray:3 2}.flow .w{fill:#ff8a5c}.flow .c{fill:#9fe2ff}.trip{fill:none;stroke:#ffe14d;stroke-width:1.500;stroke-dasharray:.1 2.700;stroke-linecap:round}.f-map .names text{font:600 7.500px Vazirmatn;fill:#fff;paint-order:stroke;stroke:#03304b;stroke-width:1.800}.f-map .spots circle{fill:#ffe14d}.f-map .spots text{font:400 9px Lalezar;fill:#02203a}
+.f-map figcaption span{margin-left:5mm}.f-map figcaption span::before{content:"";display:inline-block;width:8mm;height:1.800mm;border-radius:1mm;background:#ff8a5c;margin-left:2mm;vertical-align:.6mm}.f-map .c::before{background:#4fb6e6!important}.f-map .t::before{background:#e0b400!important}
+/* آغاز فصل، فهرست، نمایه */
+.k-list .in{gap:12mm;padding-top:8mm}.list li{display:flex;gap:6mm;align-items:baseline;padding:2.600mm 0;border-bottom:.25mm solid color-mix(in srgb,var(--acc) 35%,transparent)}.list b{font-size:var(--sub);font-weight:700}.list em{font-size:20pt;line-height:1;color:var(--acc);width:15mm}
+.k-toc h2,.k-index h2,.k-credits h2{margin-bottom:6mm}.two{columns:2;column-gap:12mm}.two section{break-inside:avoid;margin-bottom:8mm}.k-toc li,.k-index li{display:flex;justify-content:space-between;gap:4mm;line-height:1.6;padding:1mm 0}.k-toc em,.k-index em{font-weight:800;color:var(--acc)}.k-index ul{columns:2;column-gap:14mm}.k-index li{padding:0;line-height:1.5;break-inside:avoid}
+.k-credits ul{columns:2;column-gap:8mm;font-size:7pt;line-height:1.4;margin-top:4mm}.k-credits li{break-inside:avoid;margin-bottom:1mm}.k-credits bdi{display:block;opacity:.75;overflow-wrap:anywhere}
+.k-slice .in{justify-content:center;gap:10mm}.k-bands .in{inset:0;gap:0}.bd{flex:1;display:grid;grid-template-columns:1fr 1fr 18mm;gap:6mm;align-items:center;padding:0 22mm}.bd b{font:400 var(--topic) Lalezar;color:var(--acc)}.bd em{font:400 20pt Lalezar;color:var(--acc);text-align:left}.k-bands footer{display:none}
+
+/* سبک مجله: متن در دو ستون، تصویرهای کوچک میان بندها */
+.jr{columns:2;column-gap:10mm;column-fill:balance;text-align:right}.jr.one{columns:1}.jr p{margin-bottom:4.500mm;orphans:2;widows:2}.jr p b{font-weight:800;color:var(--acc)}.jr figure{break-inside:avoid}.jr figcaption,.cap{font-size:var(--small);line-height:1.700}
+.sp{display:flex;gap:4mm;align-items:center;margin:2mm 0 6mm}.sp.l{flex-direction:row-reverse}.sp img{flex:none;width:39mm;max-height:46mm;object-fit:contain;display:block}.sp figcaption{flex:1}.mi{margin:2mm 0 6mm;clear:both}.mi svg{display:block;width:100%;height:auto;overflow:visible}.mi figcaption{margin-top:2mm}
+.mi text{font:400 8.800px Vazirmatn;fill:var(--ink);text-anchor:middle;direction:rtl}.mi .b{font-weight:800}
+.k-journal .in{justify-content:center}.k-intro .jr.one{max-width:150mm}
+/* نمودار سه‌بعدی با برچسب */
+.k-d3 .in{justify-content:space-between;gap:4mm}.k-d3 .in>*{flex-shrink:0}.k-d3 .chart{width:82%;margin:0 auto}.k-d3 .ring{width:100mm}.k-d3 .cf{text-align:right}.k-d3 .f-strata text{font-size:14px}.k-d3 .f-plates text{font-size:13px}.k-d3 .f-strata svg{width:68%;margin:0 auto}.k-d3 .f-plates svg{width:74%;margin:0 auto}.d3 text{paint-order:stroke;stroke:color-mix(in srgb,var(--bg) 70%,transparent);stroke-width:1.1px;stroke-linejoin:round}.d3 .wt{stroke:#1b2230a0;stroke-width:.9px}.k-d3 .jr p{margin-bottom:3mm}.d3{position:relative;align-self:center;margin:0 -12mm}.d3 img{position:absolute;inset:0;width:100%;height:100%}.d3 svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.d3 text,.chart text{font:400 3.700px Vazirmatn;fill:var(--ink);text-anchor:middle;direction:rtl}.d3 .b,.chart .b{font-weight:800;font-size:4.200px}.d3 .r,.chart .r{text-anchor:start}.d3 .l{text-anchor:end}.gl{stroke:var(--ink);stroke-width:.3;fill:none}.gd{fill:var(--ink)}.gr{stroke:var(--ink);stroke-opacity:.22;stroke-width:.25}.chart{width:100%;display:block}
+.facts{display:flex;gap:9mm;margin:0}.facts>div{flex:1}.facts dt{font:400 18pt/1.500 Lalezar;color:var(--acc)}.facts dd{margin:0;line-height:1.700}.side{display:flex;justify-content:flex-end;padding:0 0 0 8mm}.side .d3{margin:0}
+.art.cut{mix-blend-mode:normal}
+/* whole-picture openings: w-r right page in white, w-l left page in white, w-f only its foot, up = text starts high in the sky */
+.w-r .page.rt,.w-l .page.lt{--ink:#fff!important;--acc:#ffe6ad!important}
+.w-f .page.lt footer,.w-f .page.lt .notes{--ink:#fff;--acc:#ffe6ad;color:#fff}
+.w-r .under::after{background:linear-gradient(transparent 68%,rgba(8,12,16,.34) 84%,rgba(8,12,16,.62))}
+.up .page.lt .in{justify-content:flex-start}
+.w-d .page.lt{--acc:#7d1648!important}
+.hi .page.lt{--ink:#0b1d33!important;--acc:#0d3f73!important}.hi .page.lt .in{gap:6mm;top:14mm}

@@ -4,9 +4,9 @@ import { fa } from './kit.js';
 const $ = id => document.getElementById(id), N = 7, LAG = .42, clamp = v => Math.min(1, Math.max(0, v)), ease = u => u < .5 ? 2 * u * u : 1 - (2 - 2 * u) ** 2 / 2;
 const ARROW = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 
-export function makeTome({ calm, go, shown, sound }) {
+export function makeTome({ calm, go, shown, sound, filled }) {
   const box = $('tome'), host = $('pages'), leaf = $('leaf'), root = document.documentElement; let list = [], at = -1, side = 0, busy = 0, wantSide = 0, single = false, w = 0, h = 0;
-  const pg = (s, d) => `<section class="pg ${d ? 'l' : 'r'} ${s.tone || ''} ${s.kind || ''}" data-of="${s.id}" hidden><div class="ink">${d ? s.l : s.r}</div>${s.bare ? '' : '<footer><button class="turn back" type="button"></button><span></span><button class="turn on" type="button"></button></footer>'}</section>`;
+  const pg = (s, d) => `<section class="pg ${d ? 'l' : 'r'} ${s.tone || ''} ${s.kind || ''} ${s.look || ''}"${s.css ? ` style="${s.css}"` : ''} data-of="${s.id}" hidden><div class="ink">${(d ? s.l : s.r) || ''}</div>${s.bare ? '' : '<footer><button class="turn back" type="button"></button><span></span><button class="turn on" type="button"></button></footer>'}</section>`;
   /* هر گشودگی دو صفحه دارد: r راست و l چپ */
   function build(spreads) {
     const keep = list[at]?.id; list = spreads; host.innerHTML = list.map(s => pg(s, 0) + pg(s, 1)).join(''); [...host.children].forEach((e, i) => { const s = list[i >> 1]; s[i & 1 ? 'L' : 'R'] = e; number(e, i); });
@@ -23,9 +23,11 @@ export function makeTome({ calm, go, shown, sound }) {
     w = single ? bw : bw / 2; h = bh; const x = single ? (W - bw) / 2 - 7 : (W - bw) / 2, y = top + Math.max(0, (H - top - bh - (single ? 12 : 26)) / 2);
     for (const [k, v] of Object.entries({ x, y, w: bw, h: bh, pw: w })) root.style.setProperty('--b' + k, v.toFixed(1) + 'px'); document.body.classList.toggle('single', single); if (at >= 0) place();
   }
+  /* صفحه‌های پدیده‌ها تا نزدیک نشدن به آن‌ها ساخته نمی‌شوند */
+  const fill = s => { if (!s?.make) return; const p = s.make(); s.make = null; s.R.firstElementChild.innerHTML = s.r = p.r; s.L.firstElementChild.innerHTML = s.l = p.l; filled?.(s); };
   const face = (i, s) => i < 0 || !list[i] ? null : s ? list[i].L : list[i].R;
   function place() {
-    if (!at) side = single ? 1 : 0; // جلد همیشه صفحهٔ چپ است
+    for (const k of [at - 1, at, at + 1]) fill(list[k]); if (!at) side = single ? 1 : 0; // جلد همیشه صفحهٔ چپ است
     list.forEach((s, i) => { s.R.hidden = i !== at || (single && side === 1); s.L.hidden = i !== at || (single && side === 0); });
     box.classList.toggle('shut', at === 0); box.style.setProperty('--read', (at / Math.max(1, list.length - 1)).toFixed(3)); const s = list[at]; document.body.dataset.tone = s.tone || 'cover';
     for (const e of [s.R, s.L]) if (!e.hidden) requestAnimationFrame(() => e.classList.add('seen'));
@@ -49,7 +51,7 @@ export function makeTome({ calm, go, shown, sound }) {
   const end = () => { leaf.hidden = true; leaf.innerHTML = ''; host.classList.remove('under'); box.classList.remove('turning'); };
   /* رفتن به گشودگی دیگر؛ still تصویر لحظه‌ای ماکت زنده است */
   async function show(id, { cut, still } = {}) {
-    const i = list.findIndex(s => s.id === id); if (i < 0) return; const s2 = !single ? 0 : i ? wantSide : 1; wantSide = 0; if (i === at && s2 === side) return; const from = at, fs = side, dir = i > from || (i === from && s2 > fs) ? 1 : -1;
+    const i = list.findIndex(s => s.id === id); if (i < 0) return; const s2 = !single ? 0 : i ? wantSide : 1; wantSide = 0; if (i === at && s2 === side) return; fill(list[i]); const from = at, fs = side, dir = i > from || (i === from && s2 > fs) ? 1 : -1;
     if (cut || calm || from < 0) { busy++; end(); at = i; side = s2; place(); shown(list[at], side); return; }
     box.classList.add('turning'); const a = single ? face(from, fs) : dir > 0 ? list[from].L : list[i].L, b = single ? null : dir > 0 ? list[i].R : list[from].R; at = i; side = s2;
     const front = single && dir < 0 ? face(i, s2) : a, run = flip(front, b, dir, still); place();

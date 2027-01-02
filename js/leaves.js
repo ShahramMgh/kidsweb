@@ -6,6 +6,11 @@ import { MAKES, thumb } from './workshop.js';
 import { LEVELS, KINDS } from './crafts/index.js';
 import { memo, store, seen } from './memory.js';
 import { advice, album, NAME, pic } from './book.js';
+import { PAGE } from './pages/index.js';
+import { kin } from './links.js';
+import { PLATES } from './plates.js';
+import { ATLAS, AGES } from './atlas.js';
+import { bits, story, labels } from './board.js';
 
 const NTH = ['اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم', 'هفتم'], SHORT = { sky: 'آسمان', land: 'خشکی', sea: 'دریا', deep: 'زیر زمین' };
 export const short = b => SHORT[b.id] || b.name;
@@ -13,7 +18,7 @@ const CHECK = '<i class="tick" aria-hidden="true"></i>', half = l => [l.slice(0,
 /* چیدمان شبکه از روی تعداد: همهٔ عکس‌های یک صفحه هم‌اندازه‌اند و تا پایین صفحه را پر می‌کنند */
 const grid = n => n <= 4 ? [2, 2] : n <= 6 ? [2, 3] : n <= 9 ? [3, 3] : [3, 4];
 const photos = (list, n, more = '') => { const [c, r] = grid(n); return `<ul class="photos" style="--c:${c};--r:${r}">${list.join('')}${more}</ul>`; };
-const photo = ([id, name]) => `<li><a data-id="${id}" href="#${id}"><img src="cards/${id}.webp" alt="" loading="lazy" decoding="async"><b>${name}</b>${CHECK}</a></li>`;
+const photo = ([id, name]) => `<li><a data-id="${id}" href="#${id}"><img src="plates/s/${id}.webp" alt="" loading="lazy" decoding="async"><b>${name}</b>${CHECK}</a></li>`;
 const craft = m => `<li><a data-id="${m.id}" href="#${m.id}"><img src="${thumb(m)}" alt="" loading="lazy" decoding="async"><b>${m.name}</b><span>${fa(m.craft.min)} دقیقه${m.craft.adult ? '، با بزرگ‌تر' : ''}</span>${CHECK}</a></li>`;
 
 const cover = () => ({ id: 'atlas', kind: 'cover', bare: 1, r: '', l: `<h1><span>زیر و روی</span> <span>زمین</span></h1><div class="porthole living" data-live="globe"></div><p>${PROLOGUE}</p><div class="acts"><a class="btn" id="begin" href="#contents">کتاب را باز کن</a><a class="btn soft" id="toList" href="#contents" hidden>فهرست</a></div>` });
@@ -32,6 +37,21 @@ const chapter = (b, i) => ({ id: b.id, tone: b.id, kind: 'chapter', name: b.name
 
 const gallery = b => { const [p, q] = half(b.items); return { id: b.id + '-2', tone: b.id, kind: 'gallery', name: b.name,
   r: `<h2>${b.id === 'time' ? 'دل زمان' : b.name}، تکه به تکه</h2>${photos(p.map(photo), p.length)}`, l: photos(q.map(photo), p.length) }; };
+
+export const credit = q => !q.alt ? '' : !q.page ? `${q.alt}.` : `${q.alt}. <a href="${q.page}" target="_blank" rel="noopener">${q.by ? `<bdi>${q.by}</bdi>` : 'منبع تصویر'}</a>`;
+/* پدیده‌های اطلس دو گشودگی دارند: اول تصویر بزرگ و نمودار، بعد داستان‌ها */
+const atlas = (b, [id, name]) => { const A = ATLAS[id], css = `--art:url(${new URL(`../atlas/${id}.webp`, import.meta.url).href})`, base = { tone: b.id, kind: 'spread', css, name }, T = bits(id, name), S = (k, o) => story(id, k, o), box = (...l) => `<div class="stories">${l.join('')}</div>`;
+  const top = `<div class="crumb"><a href="#${b.id}-2">${b.name}</a><div class="read" role="group" aria-label="متن برای چه سنی باشد؟">${AGES.map(([k, t]) => `<button type="button" data-read="${k}">${t}</button>`).join('')}</div></div>${T.title}${T.lead}`, film = `<figure class="plate" data-film="${id}"><div class="view" role="group" aria-label="نوع تصویر"><button type="button" data-view="plate" aria-pressed="true">تصویر</button><button type="button" data-view="film" aria-pressed="false">انیمیشن</button></div></figure>`, gap = '<div class="grow"></div>';
+  const [one, two] = { currents: () => [[top + T.map(), gap + T.fact + film], [box(S('globe', { n: 1 }), S('ice', { n: 2 }), S('ducks', { n: 3 })), box(S('coast', { n: 4 }), S('plastic', { n: 5 }), T.tryit)]],
+    'origin-life': () => [[top + box(S('drops')) + `<div class="half">${T.time()}</div>`, gap + T.fact + `<div class="half" aria-hidden="true">${T.time()}</div>` + film], [box(S('earth'), S('flask')), box(S('vent'), S('strom'), T.tryit)]],
+    pollination: () => [[top + box(S('apple'), T.fact), `<div class="art"><img src="atlas/${id}.webp" alt="زنبور عسل روی گل مینا" decoding="async">${labels(A.pins)}</div>` + film], [box(T.guests(), S('grain'), T.tryit), box(S('butterfly'), S('bird'), S('bat'))]] }[id]();
+  return [{ ...base, id, look: `s-${id}`, make: () => ({ r: one[0], l: one[1] }) }, { ...base, id: id + '-2', of: id, look: `s-${id} two`, make: () => ({ r: two[0], l: two[1] }) }]; };
+/* هر پدیده دو صفحهٔ خودش را دارد: راست پرسش و جواب و گام‌ها، چپ تصویر، نکته‌ها و بخش بزرگ‌ترها */
+const article = (b, [id, name]) => ATLAS[id] ? atlas(b, [id, name]) : ({ id, tone: b.id, kind: 'article', name, make: () => { const p = PAGE[id], q = PLATES[id]; return {
+  r: `<div class="crumb"><a href="#${b.id}-2">${b.name}</a><button class="say" type="button" data-say="${id}" hidden>برایم بخوان</button></div><h2>${name}</h2><div class="ask"><i class="spot" data-nam></i><p>${p.ask}</p></div><p class="told">${p.short}</p><h3>چطور اتفاق می‌افتد؟</h3><ol class="how">${p.how.map(([t, d]) => `<li><b>${t}</b><span>${d}</span></li>`).join('')}</ol>`,
+  l: `<figure class="plate" data-film="${id}"${q.at ? ` style="--at:${q.at}"` : ''}><img src="plates/${id}.webp" alt="${q.alt || name}" decoding="async"><div class="view" role="group" aria-label="نوع تصویر"><button type="button" data-view="plate" aria-pressed="true">تصویر</button><button type="button" data-view="film" aria-pressed="false">انیمیشن</button></div></figure><p class="by">${credit(q)}</p>
+    <div class="notes2"><section class="wow"><h3>شگفت‌انگیز!</h3><p>${p.wow}</p></section><section class="see"><h3>خودت ببین</h3><p>${p.see}</p></section></div><section class="more"><h3>برای کنجکاوهای ۱۰ سال به بالا</h3><p>${p.more}</p></section>
+    <div class="linked"><h3>به این‌ها وصل است</h3><ul>${kin(id).slice(0, 3).map(([k, t]) => `<li><a href="#${k}" title="${t}"><img src="${LIVE.some(l => l.id === k) ? 'thumbs' : 'plates/s'}/${k}.webp" alt=""><b>${NAME[k]}</b></a></li>`).join('')}</ul></div>` }; } });
 
 const core = () => ({ id: 'core', tone: 'deep', kind: 'chapter core',
   r: `<i class="spot" data-nam></i><h2>${EPILOGUE[0]}</h2><p class="told">${EPILOGUE[1]}</p><p class="intro" id="progress"></p>`,
@@ -56,7 +76,7 @@ export function diary() {
   ...PAIRS.map(([p, q], i) => ({ id: 'book-' + (i + 1), tone: 'book', kind: 'diary stamps', name: 'دفتر سفر', r: album(p), l: album(q) }))];
 }
 export function spreads() {
-  const list = [cover(), null, ...BANDS.flatMap((b, i) => [chapter(b, i), gallery(b)]), core(), ...workshop(), ...diary()];
+  const list = [cover(), null, ...BANDS.flatMap((b, i) => [chapter(b, i), gallery(b), ...b.items.flatMap(l => article(b, l))]), core(), ...workshop(), ...diary()];
   list[1] = contents(i => list.findIndex(s => s?.id === BANDS[i].id) * 2 - 1); return list;
 }
 /* زبانه‌های رنگی لبهٔ کتاب */

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<title>اطلس زیر و روی زمین</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&family=Lalezar&display=swap">
+<link rel="stylesheet" href="css/atlas-book.css">
+<body>
+<main id="sheets"></main>
+<script type="module">
+// نسخهٔ چاپی اطلس، ۱۳ سال به بالا: atlas.html و به دلخواه ?only=currents,river-road یا ?from=10&to=20 (شمارهٔ برگ)
+import { BOOK } from './js/atlas/book.js';
+import { render, check, have } from './js/atlas/sheets.js'; import { footnotes } from './js/atlas/names.js';
+const q = new URLSearchParams(location.search), only = q.get('only')?.split(','), load = (u, d) => fetch(u).then(r => r.ok ? r.json() : d).catch(() => d);
+have(await load('atlas/t/list.json', []), await load('atlas/p/list.json', {}));
+const list = only ? BOOK.filter(x => only.includes(x.s?.id || x.band?.id || x.kind)) : BOOK.slice(+q.get('from') || 0, +q.get('to') || undefined);
+document.getElementById('sheets').innerHTML = list.map(render).join('');
+await document.fonts.ready; await Promise.all([document.fonts.load('400 20pt Lalezar', 'ا'), document.fonts.load('400 12pt Vazirmatn', 'ا'), ...[...document.images].map(i => i.complete || new Promise(r => i.onload = i.onerror = r))]);
+document.querySelectorAll('.sheet').forEach((e, i) => { const x = list[i]; e.dataset.g = x.s?.id || x.band?.id || x.kind; if (['contents', 'index'].includes(x.kind)) e.classList.add('noname'); }); footnotes(document);
+window.sheets = BOOK.length; window.bad = check(document); document.body.dataset.ready = '1';
+</script>

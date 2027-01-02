@@ -17,7 +17,7 @@ const needs = spec => [...new Set(spec.split(' ; ').flatMap(t => { const [k, a =
 const LOW = .38; // قاب کمی پایین‌تر را می‌بیند تا نوار پخش روی صحنه نیفتد
 const ICON = { play: '<path d="M8 5L19 12L8 19Z"/>', pause: '<path d="M8 5V19M16 5V19"/>' };
 
-export function makeFilm(host) {
+export function makeFilm() {
   const box = document.createElement('div'); box.className = 'film'; const w = makeWorld(box); if (!w) return null;
   const bar = document.createElement('div'); bar.className = 'film-bar'; bar.innerHTML = '<p class="film-cap"></p><div><button class="round" type="button"></button><input type="range" min="0" max="1000" value="0" aria-label="جای انیمیشن"></div>';
   const cap = bar.querySelector('p'), btn = bar.querySelector('button'), bin = bar.querySelector('input'); box.append(bar);
@@ -33,14 +33,14 @@ export function makeFilm(host) {
     const c = film?.c; if (c) { const i = Math.min(c.length - 1, Math.floor(u * c.length)); if (cap.dataset.i !== cur.id + i) { cap.dataset.i = cur.id + i; cap.textContent = c[i]; cap.style.animation = 'none'; void cap.offsetWidth; cap.style.animation = ''; bin.setAttribute('aria-valuetext', `${c[i]} (بخش ${(i + 1).toLocaleString('fa-IR')} از ${c.length.toLocaleString('fa-IR')})`); } } else { cap.textContent = ''; bin.removeAttribute('aria-valuetext'); }
   }
   function look(dt) {
-    if (!drag) { const k = Math.exp(-dt * 1.6); yaw *= k; pit *= k; } const a = w.cam.aspect, h = a > 1 ? 3.25 / a : 3.25, d = 21, y = yaw + (calm ? 0 : .07 * Math.sin(tick * .35)), p = pit + (calm ? 0 : .025 * Math.sin(tick * .27)); w.cam.fov = 2 * Math.atan(h / d) * 180 / Math.PI; w.cam.near = 12; w.cam.far = 45; w.cam.updateProjectionMatrix(); w.cam.position.set(Math.sin(y) * Math.cos(p) * d, Math.sin(p) * d - LOW, .7 + Math.cos(y) * Math.cos(p) * d); w.cam.lookAt(0, -LOW, .7); w.depth.focus = d;
+    if (!drag) { const k = Math.exp(-dt * 1.6); yaw *= k; pit *= k; } const a = w.cam.aspect, h = a > 1 ? Math.max(3.25 / a, 3.05) : 3.25, d = 21, y = yaw + (calm ? 0 : .07 * Math.sin(tick * .35)), p = pit + (calm ? 0 : .025 * Math.sin(tick * .27)); w.cam.fov = 2 * Math.atan(h / d) * 180 / Math.PI; w.cam.near = 12; w.cam.far = 45; w.cam.updateProjectionMatrix(); w.cam.position.set(Math.sin(y) * Math.cos(p) * d, Math.sin(p) * d - LOW, .7 + Math.cos(y) * Math.cos(p) * d); w.cam.lookAt(0, -LOW, .7); w.depth.focus = d;
   }
   const size = () => { const r = box.getBoundingClientRect(), k = `${Math.round(box.clientWidth)}x${Math.round(box.clientHeight)}`; if (!box.clientWidth || k === sizeKey) return; sizeKey = k; w.size(box.clientWidth, box.clientHeight); };
   function frame(now) { if (!on) return; loop = requestAnimationFrame(frame); const dt = clamp((now - last) / 1000 || 0, 0, .05); last = now; if (!cur || document.hidden) return; size(); tick += dt; if (play) t = (t + dt / (film?.d || 10)) % 1; set(t, dt); if (document.activeElement !== bin || play) { bin.value = Math.round(t * 1000); bin.style.setProperty('--p', t * 100 + '%'); } look(dt); w.render(dt); box.classList.add('ready'); }
   function mount(id, band) { clear(); film = FILMS[id]; const b = build(specOf(id), band); cur = { ...b, id }; w.scene.add(b.g); back.material.uniforms.c.value.set(b.bg); const dark = back.material.uniforms.c.value.getHSL({}).l < .12; w.mood(MOODS.indexOf(dark ? 'space' : film?.mood || 'sky')); w.light(film?.sun ? { space: true, ambient: .16 } : {}, dark ? .12 : 0); w.scene.environmentIntensity = film?.sun ? .035 : .62; if (film?.sun) { w.key.intensity = 5; w.scene.children.filter(o => o.isDirectionalLight && o !== w.key).forEach(o => { o.intensity = 0; }); } const [x, y, z] = film?.sun || [-4.5, 6.5, 8]; w.aim(x, y, z, 0); w.key.color.set('#eaf2ff'); w.bloom.strength = dark ? .26 : .2; cur.all.forEach(q => { q.still = film?.still?.includes(q.name); }); }
   return {
     el: box, w, FILMS,
-    async open(id, band) { wanted = id; box.classList.remove('ready'); host.append(box); try { await loadModels(needs(specOf(id))); } catch (e) { console.warn(e); return; } if (wanted !== id) return; mount(id, band); yaw = pit = 0; t = calm ? .45 : 0; play = !calm; icon(); last = performance.now(); on = true; cancelAnimationFrame(loop); loop = requestAnimationFrame(frame); },
+    async open(id, band, host) { wanted = id; box.classList.remove('ready'); host.append(box); try { await loadModels(needs(specOf(id))); } catch (e) { console.warn(e); return; } if (wanted !== id) return; mount(id, band); yaw = pit = 0; t = calm ? .45 : 0; play = !calm; icon(); last = performance.now(); on = true; cancelAnimationFrame(loop); loop = requestAnimationFrame(frame); },
     close() { wanted = ''; on = false; cancelAnimationFrame(loop); clear(); box.remove(); box.classList.remove('ready'); },
     toggle() { btn.click(); },
     get busy() { return on; },
